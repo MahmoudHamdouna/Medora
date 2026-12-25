@@ -6,8 +6,10 @@ use App\Http\Controllers\DoctorController;
 use App\Http\Controllers\DoctorPhotoController;
 use App\Http\Controllers\DoctorScheduleController;
 use App\Http\Controllers\Marketing;
+use App\Http\Controllers\PatientDashboardController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Security;
+use App\Http\Controllers\VisitAlertController;
 use Illuminate\Support\Facades\Route;
 
 // Public routes (accessible to everyone)
@@ -33,6 +35,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/verification', [DoctorApplicationController::class, 'show'])->name('verification.show');
     Route::post('/verification', [DoctorApplicationController::class, 'store'])->middleware('throttle:10,1')->name('verification.store');
     Route::get('/admin/credentials/{application}/{index}', [DoctorApplicationController::class, 'download'])->whereNumber('index')->name('credentials.download');
+
+    Route::get('/dashboard', PatientDashboardController::class)->name('patient.dashboard');
+    Route::get('/notifications', [VisitAlertController::class, 'index'])->name('notifications.index');
+    Route::get('/notifications/unread', [VisitAlertController::class, 'unread'])->name('notifications.unread');
+    Route::patch('/notifications/read/{id?}', [VisitAlertController::class, 'read'])->whereNumber('id')->name('notifications.read');
 
     // Appointments routes
     Route::get('/appointments/new', [AppointmentController::class, 'booking'])->name('appointments.new');
