@@ -34,6 +34,7 @@ function read(id?:number){
       <router-link v-if="alerts.prev_page_url" :href="alerts.prev_page_url">{{t('الأحدث','Newer')}}</router-link>
       <router-link v-if="page.props.auth.user.role==='patient'" href="/dashboard">{{t('لوحتي','Dashboard')}}</router-link>
       <router-link v-if="page.props.auth.user.role==='patient' || page.props.doctor_approved" href="/appointments">{{t('عرض المواعيد','View appointments')}}</router-link>
+      <router-link v-if="page.props.auth.user.role==='patient'" href="/records">{{t('ملفي الطبي','Health record')}}</router-link>
       <router-link v-if="alerts.next_page_url" :href="alerts.next_page_url">{{t('الأقدم','Older')}}</router-link>
     </div>
   </main>

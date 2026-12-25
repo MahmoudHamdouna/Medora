@@ -16,6 +16,7 @@ const form = useForm({
   <main class="wrap workspace profile">
     <div :class="{'section-heading':user.role==='patient'}">
     <h1>{{t('ملفي الشخصي','My profile')}}</h1>
+    <router-link v-if="user.role==='patient'" href="/records" class="textlink">{{t('ملفي الطبي والوصفات','Health record and prescriptions')}}</router-link>
     <p v-if="locked">{{t('لتغيير الاسم أو التخصص أو المؤهلات بعد إرسال المستندات، تواصل مع الإدارة.','Contact the administration to change your name, specialty or qualifications after submission.')}}</p>
     </div>
     <doctor-photo-settings v-if="user.role==='doctor' && user.doctor" :photo="photo" :specialty="user.doctor.speciality"/>

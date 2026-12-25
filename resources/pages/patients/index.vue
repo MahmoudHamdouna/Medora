@@ -50,8 +50,10 @@ onUnmounted(()=>clearTimeout(timer))
         <template v-if="lastReport">
           <h3><bdi>{{lastReport.doctor}}</bdi></h3>
           <p>{{date(lastReport.date)}}</p>
+          <router-link class="textlink" href="/records?latest=1">{{t('افتح أحدث تقرير','Open latest report')}}<ArrowRight class="arrow" :size="18"/></router-link>
         </template>
         <p v-else>{{t('سيظهر تقريرك هنا بعد اعتماده من الطبيب.','Your report will appear once finalized by your doctor.')}}</p>
+        <router-link class="record-link" href="/records">{{t('كل الزيارات والوصفات','All visits and prescriptions')}}</router-link>
       </section>
       <section>
         <h2><Bell/>{{t('آخر الإشعارات','Recent notifications')}}</h2>
@@ -85,6 +87,7 @@ onUnmounted(()=>clearTimeout(timer))
 .panes article:first-of-type {padding-top:0}
 .unread span {font-weight:600;color:var(--green)}
 time {font-size:.91rem;color:var(--muted)}
+.record-link {display:block;border-top:1px solid var(--line);padding-top:18px;margin-top:22px}
 .panes .textlink {margin-top:22px}
 @media(max-width:740px){
   .panes {grid-template-columns:minmax(0,1fr);gap:14px;margin-top:18px}
