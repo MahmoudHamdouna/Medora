@@ -34,3 +34,5 @@ _ide_helper*.php
 /public/css/filament/
 /public/fonts/filament/
 /public/js/filament/
+/resources/auto-imports.d.ts
+/resources/components.d.ts
