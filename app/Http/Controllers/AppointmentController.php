@@ -56,15 +56,17 @@ class AppointmentController extends Controller
             ])->toResponse($request)->header('Cache-Control', 'private, no-store');
         }
 
+        Inertia::encryptHistory();
+
         return Inertia::render('appointments/index', [
             'appointments' => $profile->appointments()
-                ->select(['id', 'doctor_id', 'clinic_id', 'starts_at', 'finishes_at', 'status', 'checked_in_at'])
+                ->select(['id', 'doctor_id', 'clinic_id', 'starts_at', 'finishes_at', 'status', 'checked_in_at', 'shared_at'])
                 ->with(['doctor:id,user_id,speciality', 'doctor.user:id,name'])
                 ->with('clinic:id,name,city,address')
                 ->orderBy('starts_at')->get(),
             'available_doctors' => Doctor::approved()->whereIn('id', $profile->appointments()->select('doctor_id'))->get(['id']),
             'is_doctor' => false,
-        ]);
+        ])->toResponse($request)->header('Cache-Control', 'private, no-store');
     }
 
     public function booking(Request $request, ?int $id = null)

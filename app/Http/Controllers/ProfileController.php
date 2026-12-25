@@ -10,17 +10,16 @@ use Inertia\Inertia;
 
 class ProfileController extends Controller
 {
-    public function show()
+    public function show(Request $request)
     {
-        $user = auth()->user()->load(['doctor', 'patient']);
+        $user = $request->user()->load(['doctor', 'patient']);
 
         Inertia::encryptHistory();
 
         return Inertia::render('profile/show', [
             'user' => $user,
             'credentials_locked' => $user->role === Role::DOCTOR && $user->doctor?->credentialsLocked(),
-
-        ]);
+        ])->toResponse($request)->header('Cache-Control', 'private, no-store');
     }
 
     public function update(Request $request)

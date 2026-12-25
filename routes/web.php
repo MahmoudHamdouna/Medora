@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AppointmentController;
+use App\Http\Controllers\ClinicalController;
 use App\Http\Controllers\DoctorApplicationController;
 use App\Http\Controllers\DoctorController;
 use App\Http\Controllers\DoctorPhotoController;
@@ -40,6 +41,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/notifications', [VisitAlertController::class, 'index'])->name('notifications.index');
     Route::get('/notifications/unread', [VisitAlertController::class, 'unread'])->name('notifications.unread');
     Route::patch('/notifications/read/{id?}', [VisitAlertController::class, 'read'])->whereNumber('id')->name('notifications.read');
+
+    Route::get('/records', [ClinicalController::class, 'index']);
+    Route::put('/appointments/{id}/consent', [ClinicalController::class, 'consent'])->whereNumber('id');
+    Route::get('/doctor/records/{id}', [ClinicalController::class, 'show'])->whereNumber('id')->name('records.visit');
+    Route::get('/doctor/records/{id}/shared', [ClinicalController::class, 'shared'])->whereNumber('id');
+    Route::put('/doctor/records/{id}', [ClinicalController::class, 'save'])->whereNumber('id');
 
     // Appointments routes
     Route::get('/appointments/new', [AppointmentController::class, 'booking'])->name('appointments.new');

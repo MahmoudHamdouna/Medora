@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { CalendarPlus, CalendarClock, MapPin, Clock3, ArrowUpRight } from '@lucide/vue'
+import { ShieldCheck, CalendarPlus, CalendarClock, MapPin, Clock3, ArrowUpRight } from '@lucide/vue'
 import { useForm, usePage } from '@inertiajs/vue3'
 import { t, specialty } from '../../utils/site'
 
 type Clinic={id:number;name:string;city:string|null;address:string|null}
 type Doctor={id:number;user:{name:string};speciality:string}
-type Visit={checked_in_at:string|null;id:number;doctor_id:number;doctor:Doctor;clinic_id:number|null;clinic:Clinic|null;starts_at:string;finishes_at:string|null;status:'scheduled'|'completed'|'cancelled'}
+type Visit={shared_at:string|null;checked_in_at:string|null;id:number;doctor_id:number;doctor:Doctor;clinic_id:number|null;clinic:Clinic|null;starts_at:string;finishes_at:string|null;status:'scheduled'|'completed'|'cancelled'}
 const props=defineProps<{appointments:Visit[];available_doctors:{id:number}[]}>()
 const page=usePage()
 const now=ref(Date.now())
@@ -21,6 +21,15 @@ const cancelled=computed(()=>props.appointments.filter(v=>v.status==='cancelled'
 const groups=computed(()=>[upcoming.value,past.value,cancelled.value])
 const tab=ref(0)
 const removing=ref<Visit>()
+const sharing=ref<Visit>()
+const consent=useForm({doctor_id:0,expected:0,share:false})
+function share(){
+  const v=sharing.value!
+  consent.doctor_id=v.doctor_id
+  consent.expected=Date.parse(v.starts_at)/1000
+  consent.share=!v.shared_at
+  consent.put('/appointments/'+v.id+'/consent',{preserveScroll:true,onFinish:()=>sharing.value=undefined})
+}
 const cancellation=useForm({expected:0})
 const doctor=(v:Visit)=>props.available_doctors.find(d=>d.id===v.doctor_id)
 function cancel(){
@@ -39,6 +48,9 @@ const success=computed(()=>({booked:t('تم تأكيد حجزك.','Booking confi
       <h1>{{t('مواعيدي','My appointments')}}</h1>
       <router-link class="btn" href="/appointments/new"><CalendarPlus :size="19"/>{{t('حجز موعد','Book appointment')}}</router-link>
     </div>
+    <router-link class="textlink" href="/records">{{t('ملفي الطبي والوصفات','Health record and prescriptions')}}</router-link>
+    <p v-if="consent.hasErrors" role="alert">{{t('تغيّر الموعد أو انتهت فترة المشاركة.','Appointment changed or sharing expired.')}}</p>
+    <p v-else-if="consent.recentlySuccessful" role="status">{{t('تم تحديث إذن المشاركة','Sharing permission updated')}}</p>
     <p v-if="cancellation.hasErrors" role="alert">{{t('تغيّر هذا الموعد. راجع التفاصيل الحالية.','This appointment changed. Check the updated details.')}}</p>
     <p v-else-if="success" role="status">{{success}}</p>
     <div class="visit-tabs">
@@ -57,6 +69,7 @@ const success=computed(()=>({booked:t('تم تأكيد حجزك.','Booking confi
       <div class="who">
         <p>{{specialty(v.doctor.speciality)}}</p>
         <h3><router-link v-if="doctor(v)" :href="'/doctors/'+v.doctor_id"><bdi>{{v.doctor.user.name}}</bdi></router-link><bdi v-else>{{v.doctor.user.name}}</bdi></h3>
+        <button v-if="(v.shared_at || doctor(v)) && v.status==='scheduled' && Date.parse(v.starts_at)+86400000>now" class="textlink consent" @click="sharing=v;consent.clearErrors()"><ShieldCheck :size="17"/>{{v.shared_at?t('سحب موافقة المشاركة','Revoke sharing'):t('مشاركة الملف الطبي','Share health record')}}</button>
         <div class="location"><MapPin :size="17"/><bdi>{{place(v)}}</bdi></div>
       </div>
       <div v-if="v.checked_in_at && v.status==='scheduled'">{{t('تم تسجيل وصولك','Checked in')}}</div>
@@ -69,6 +82,16 @@ const success=computed(()=>({booked:t('تم تأكيد حجزك.','Booking confi
       </div>
     </article>
     <p class="zone"><Clock3 :size="16"/>{{t('جميع الأوقات بتوقيت القدس','All times in Jerusalem time')}}</p>
+    <modal-sheet v-if="sharing" :title="sharing.shared_at?t('سحب الموافقة؟','Revoke access?'):t('مشاركة الملف الكامل؟','Share full record?')" @close="sharing=undefined">
+      <div class="fields">
+        <strong>{{sharing.doctor.user.name}}</strong>
+        <p>{{date(sharing)}} · {{clock(sharing.starts_at)}}</p>
+        <p v-if="!sharing.shared_at">{{t('يشمل الإذن بياناتك الصحية وجميع التقارير والوصفات المعتمدة. يبدأ عند موعد الزيارة وينتهي بإتمامها أو بعد 24 ساعة، أيهما أقرب. يمكنك سحبه في أي وقت.','Access includes your health details and all finalized reports and prescriptions. It begins at this appointment and ends on completion or after 24 hours, whichever comes first. You can revoke it anytime.')}}</p>
+        <p v-else>{{t('يُمنع فتح الملف مجددًا. يظل للطبيب حق قراءة تقاريره، وقد تبقى البيانات المفتوحة ظاهرة حتى دقيقة.','Further access is blocked. The doctor keeps their own reports. An open view may remain visible for up to one minute.')}}</p>
+        <button class="btn" :disabled="consent.processing" @click="share">{{sharing.shared_at?t('تأكيد السحب','Confirm revocation'):t('أوافق لهذا الموعد فقط','Allow for this visit only')}}</button>
+        <button @click="sharing=undefined">{{t('رجوع','Back')}}</button>
+      </div>
+    </modal-sheet>
     <modal-sheet v-if="removing" :title="t('إلغاء الموعد؟','Cancel appointment?')" @close="removing=undefined">
       <div class="fields">
         <strong>{{removing.doctor.user.name}}</strong>
@@ -82,6 +105,7 @@ const success=computed(()=>({booked:t('تم تأكيد حجزك.','Booking confi
 </template>
 
 <style scoped>
+.consent{margin-bottom:10px;font-size:.9rem}
 .visit-tabs,.zone,.location,.caption{display:flex;align-items:center;gap:9px}
 .visit-tabs{gap:clamp(12px,4vw,48px);border-bottom:1px solid var(--line);margin:20px 0 28px}
 .visit-tabs button{padding-block:15px;border-bottom:3px solid transparent;color:var(--muted)}

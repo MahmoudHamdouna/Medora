@@ -211,6 +211,7 @@ watch(tab,()=>notice.value=error.value='')
               <div class="patient"><strong><bdi>{{visit.patient}}</bdi></strong><small><bdi>{{clinicLabel(visit)}}</bdi></small></div>
               <div class="tools">
                 <span class="state" :class="{arrived:visit.arrived && visit.status==='scheduled',cancelled:visit.status==='cancelled',completed:visit.status==='completed'}">{{visit.arrived && visit.status==='scheduled'?t('وصل المريض','Checked in'):label(visit)}}</span>
+                <router-link class="textlink" v-if="visit.status!=='cancelled' && visit.start<=now" :href="'/doctor/records/'+visit.id">{{visit.documented?t('تقرير الزيارة','Visit report'):t('توثيق الزيارة','Document visit')}}<ArrowRight class="arrow" :size="15"/></router-link>
                 <button v-if="!visit.documented && !visit.arrived && visit.status==='scheduled' && visit.date===today"
                   class="check-in" @click="checkIn(visit)">
                   <UserCheck :size="17"/>{{t('تسجيل الوصول','Check in')}}

@@ -22,7 +22,13 @@ The dashboard at `/dashboard` shows the next scheduled visit, the three latest n
 
 Patients and doctors can open their own inbox at `/notifications`. Each page contains up to 15 alerts. Marking all alerts as read includes older pages and leaves other accounts unchanged. The bell checks the unread count every 30 seconds while the tab is visible and refreshes when the user returns.
 
-Full medical records, clinic workspaces, administration and deployment automation are planned for later imports.
+## Clinical records and visit consent
+
+Patients can view finalized reports, filter visits with prescriptions and print a prescription copy. Doctors can write drafts for their own visits once the appointment starts. Finalizing a report completes the visit, shares all report fields with the patient and locks the report. Report content uses an encrypted Eloquent cast. Preserve the application key for any database you keep.
+
+Doctors retain access to their own reports. Patients can grant or revoke access to the wider record from each appointment. Sharing covers health details and finalized reports. Access starts at the appointment time and ends at completion, cancellation, rescheduling, revocation or 24 hours from the start, whichever comes first. An open view closes when the tab is hidden or within one minute. The patient can review the latest 20 successful full-record views.
+
+Use synthetic data only for this demo. Printed copies do not include a digital signature. Clinic workspaces, administration and deployment automation are planned for later imports.
 
 ## Verify a fresh checkout
 
