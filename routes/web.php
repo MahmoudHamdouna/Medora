@@ -1,8 +1,10 @@
 <?php
 
+use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\DoctorApplicationController;
 use App\Http\Controllers\DoctorController;
 use App\Http\Controllers\DoctorPhotoController;
+use App\Http\Controllers\DoctorScheduleController;
 use App\Http\Controllers\Marketing;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Security;
@@ -31,6 +33,21 @@ Route::middleware('auth')->group(function () {
     Route::get('/verification', [DoctorApplicationController::class, 'show'])->name('verification.show');
     Route::post('/verification', [DoctorApplicationController::class, 'store'])->middleware('throttle:10,1')->name('verification.store');
     Route::get('/admin/credentials/{application}/{index}', [DoctorApplicationController::class, 'download'])->whereNumber('index')->name('credentials.download');
+
+    // Appointments routes
+    Route::get('/appointments/new', [AppointmentController::class, 'booking'])->name('appointments.new');
+    Route::get('/appointments/{id}/reschedule', [AppointmentController::class, 'booking'])->whereNumber('id')->name('appointments.reschedule');
+    Route::get('/appointments', [AppointmentController::class, 'index'])->name('appointments.index');
+    Route::post('/appointments', [AppointmentController::class, 'store'])->name('appointments.store');
+
+    Route::patch('/appointments/{id}', [AppointmentController::class, 'reschedule'])->whereNumber('id');
+    Route::delete('/appointments/{id}', [AppointmentController::class, 'cancel'])->whereNumber('id');
+
+    Route::get('/appointments/slots', [DoctorScheduleController::class, 'slots']);
+    Route::put('/doctor/hours', [DoctorScheduleController::class, 'hours']);
+    Route::post('/doctor/leaves', [DoctorScheduleController::class, 'leave']);
+    Route::delete('/doctor/leaves/{id}', [DoctorScheduleController::class, 'remove'])->whereNumber('id');
+    Route::patch('/doctor/visits/{id}', [DoctorScheduleController::class, 'visit'])->whereNumber('id');
 
     // Doctors routes
     Route::get('/doctors', [DoctorController::class, 'index'])->name('doctors.index');

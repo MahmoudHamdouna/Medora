@@ -2,11 +2,15 @@
 
 Medora is a bilingual healthcare platform for patients, doctors, clinic teams and administrators. The application brings appointment booking, clinic scheduling and visit follow-up into one place.
 
-## Public pages and accounts
+## Booking and availability
 
-This staged import includes the Laravel 13 data model, scheduling rules, Arabic and English public pages, registration, sessions, profiles, doctor verification and the doctor directory. The directory shows approved doctors and their next available slots.
+Medora currently includes the bilingual public pages, account access, profiles, doctor verification submissions, the directory and appointment scheduling. Registration is open to patients and doctors. Doctors awaiting approval land on verification. Approved doctors land on their schedule. Patients land in the directory, while staff and administrators land on their profiles.
 
-Public registration supports patient and doctor accounts. Patients land in the directory after sign-in. Doctors awaiting approval land on verification. Approved doctors, staff and administrators land on their profiles until the role-specific dashboards arrive. Booking actions, administrative review, notifications and clinical workspaces are planned for the next batch.
+- Patients can open the next available slot from the directory, choose a doctor and clinic, book from tomorrow onward, and reschedule or cancel their own upcoming visits.
+- Approved doctors can manage weekly shifts, visit duration, time off and appointment status. The default schedule runs daily from 09:00 to 17:00 in Jerusalem time with 30-minute visits.
+- The server rechecks availability on save. A change to the appointment start time invalidates pending changes from older views.
+
+Patient dashboards, the notification inbox, medical records, clinic workspaces, administration and deployment automation are planned for later imports.
 
 ## Verify a fresh checkout
 

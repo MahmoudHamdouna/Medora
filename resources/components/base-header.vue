@@ -41,8 +41,8 @@ const links=computed(()=>{
   const home=['/',t('الرئيسية','Home')]
   const profile=['/profile',t('ملفي الشخصي','My profile')]
   switch(visitor.value?.role){
-    case 'patient':return [home,['/doctors',t('دليل الأطباء','Doctors')],profile]
-    case 'doctor':return [home,['/verification',t('الاعتماد','Verification')],profile]
+    case 'patient':return [home,['/doctors',t('دليل الأطباء','Doctors')],['/appointments',t('مواعيدي','Appointments')],profile]
+    case 'doctor':return [home,...(page.props.doctor_approved?[['/appointments',t('المواعيد','Appointments')]]:[]),['/verification',t('الاعتماد','Verification')],profile]
     case 'staff':
     case 'admin':return [home,profile]
     default:return [home,['/#specialties',t('التخصصات','Specialties')],['/#how',t('كيف نعمل؟','How it works')],['/#doctors',t('للأطباء','For doctors')],['/#faq',t('الأسئلة الشائعة','FAQ')]]
