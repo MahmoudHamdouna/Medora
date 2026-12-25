@@ -5,7 +5,7 @@ import { specialty, visitor, t } from '../../utils/site'
 import { labels, date } from '../../utils/visitAlerts'
 
 const props=defineProps<{
-  nextVisit:{doctor:string;speciality:string;starts_at:string;clinic:{name:string;city?:string;address?:string}|null}|null
+  nextVisit:{arrived:boolean;doctor:string;speciality:string;starts_at:string;clinic:{name:string;city?:string;address?:string}|null}|null
   lastReport:{doctor:string;date:string}|null
   updates:{id:number;counterpart:string;event:string;starts_at:string;read_at:string|null}[]
 }>()
@@ -29,7 +29,7 @@ onUnmounted(()=>clearTimeout(timer))
     </div>
     <section class="focus-visit">
       <div class="visit-copy" v-if="nextVisit && when">
-        <h2><CalendarDays :size="21"/>{{t('موعدك القادم','Your next visit')}}</h2>
+        <h2><CalendarDays :size="21"/>{{nextVisit.arrived?t('تم تسجيل وصولك','Checked in'):t('موعدك القادم','Your next visit')}}</h2>
         <h3><bdi>{{nextVisit.doctor}}</bdi></h3>
         <p>{{specialty(nextVisit.speciality)}}</p>
 

@@ -18,10 +18,11 @@ final class PatientDashboardController extends Controller
         $patient = $user->patient;
         $next = $patient->appointments()
             ->where('status', AppointmentStatus::SCHEDULED)
-            ->where('starts_at', '>', now())
+            ->where(fn ($query) => $query->where('starts_at', '>', now())
+                ->orWhere(fn ($waiting) => $waiting->whereNotNull('checked_in_at')->where('starts_at', '>=', today())))
             ->with(['doctor:id,user_id,speciality', 'doctor.user:id,name', 'clinic:id,name,city,address'])
             ->orderBy('starts_at')->orderBy('id')
-            ->first(['doctor_id', 'clinic_id', 'starts_at']);
+            ->first(['doctor_id', 'clinic_id', 'starts_at', 'checked_in_at']);
 
         $report = ClinicalRecord::where('patient_id', $patient->id)->whereNotNull('published_at')
             ->latest('published_at')->latest('id')->first(['content'])?->content;
@@ -31,6 +32,7 @@ final class PatientDashboardController extends Controller
         return Inertia::render('patients/index', [
             'nextVisit' => $next ? [
                 'doctor' => $next->doctor->user->name,
+                'arrived' => (bool) $next->checked_in_at,
                 'speciality' => $next->doctor->speciality,
                 'starts_at' => $next->starts_at,
                 'clinic' => $next->clinic?->only('name', 'city', 'address'),

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AppointmentStatus;
 use App\Enums\Role;
 use App\Models\Doctor;
 use App\Services\DoctorSchedule;
@@ -25,7 +26,7 @@ class DoctorScheduleController extends Controller
         $data = $request->validate(['doctor_id' => 'required|integer', 'visit_id' => 'nullable|integer', 'clinic_id' => 'nullable|integer', 'date' => 'required|date_format:Y-m-d|after:today']);
         $doctor = Doctor::approved()->findOrFail($data['doctor_id']);
 
-        $visit = isset($data['visit_id']) ? $request->user()->patient->appointments()->where('doctor_id', $doctor->id)->where('status', 'scheduled')->where('starts_at', '>', now())->findOrFail($data['visit_id']) : null;
+        $visit = isset($data['visit_id']) ? $request->user()->patient->appointments()->where('doctor_id', $doctor->id)->where('status', 'scheduled')->whereNull('checked_in_at')->where('starts_at', '>', now())->findOrFail($data['visit_id']) : null;
         $result = DoctorSchedule::available($doctor, $data['clinic_id'] ?? null, Carbon::parse($data['date']), $visit?->id);
         if ($visit && $visit->clinic_id == ($data['clinic_id'] ?? null) && $visit->starts_at->toDateString() === $data['date']) {
             $result['slots'] = array_values(array_diff($result['slots'], [$visit->starts_at->format('H:i')]));
@@ -93,6 +94,36 @@ class DoctorScheduleController extends Controller
         DB::transaction(fn () => $this->owner($request)->leaves()->where('ends_at', '>', now())->findOrFail($id)->delete(), 3);
 
         return back()->with('success', 'removed');
+    }
+
+    public function checkIn(Request $request, int $id)
+    {
+        DB::transaction(function () use ($request, $id) {
+            $visit = $this->owner($request)->appointments()->lockForUpdate()->findOrFail($id);
+            $data = $request->validate(['expected' => 'required|integer']);
+
+            if ($visit->starts_at->timestamp !== (int) $data['expected']
+                || $visit->status !== AppointmentStatus::SCHEDULED
+                || ! $visit->starts_at->isToday() || $visit->checked_in_at
+                || $visit->clinicalRecord()->exists()) {
+                throw ValidationException::withMessages(['expected' => 'Visit changed. Refresh and try again.']);
+            }
+
+            $visit->checked_in_at = now();
+            $visit->save();
+
+            if ($visit->clinic_id !== null) {
+                DB::table('clinic_events')->insert([
+                    'clinic_id' => $visit->clinic_id,
+                    'user_id' => $request->user()->id,
+                    'action' => 'arrive',
+                    'appointment_id' => $visit->id,
+                    'created_at' => now(),
+                ]);
+            }
+        }, 3);
+
+        return back()->with('success', 'arrived');
     }
 
     public function visit(Request $request, int $id)
