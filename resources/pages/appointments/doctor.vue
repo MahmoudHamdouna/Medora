@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { CalendarDays, Clock3, CalendarOff, Plus, X, ArrowRight, Check, MapPin, Search } from '@lucide/vue'
-import { useForm } from '@inertiajs/vue3'
+import { CalendarDays, Clock3, CalendarOff, Plus, X, ArrowRight, Check, MapPin, Search, RefreshCw, UserCheck } from '@lucide/vue'
+import { router, useForm } from '@inertiajs/vue3'
 import { paused } from '../../utils/motion'
 import { t, visitor } from '../../utils/site'
 
 type Shift = {iso_weekday:number;opens_at:string;closes_at:string}
 type Schedule = {clinic_id:number|null;name:string|null;duration:number;hours:Shift[];active:boolean;default:boolean}
-type Visit = {arrived:boolean;documented:boolean;id:number;patient:string;clinic:string|null;date:string;time:string;end:string;start:number;status:'scheduled'|'completed'|'cancelled'}
+type Visit = {arrived:boolean;documented:boolean;id:number;patient:string;clinic_id:number|null;clinic:string|null;city:string|null;date:string;time:string;end:string;start:number;status:'scheduled'|'completed'|'cancelled'}
 const props=defineProps<{today:string;schedules:Schedule[];visits:Visit[];leaves:{id:number;from:string;until:string}[]}>()
 const tab=ref(0)
 const tabs=computed(()=>[t('المواعيد','Visits'),t('الدوام الأسبوعي','Weekly hours'),t('الإجازات','Leave')])
@@ -15,7 +15,34 @@ const filter = ref(returnDate && /^\d{4}-\d{2}-\d{2}$/.test(returnDate) ? 'date'
 const day = ref(filter.value === 'date' ? returnDate! : props.today)
 const query = ref('')
 const clinic = ref('')
-const clinics = computed(() => [...new Set(props.visits.flatMap(visit => visit.clinic ? [visit.clinic] : []))])
+const state = ref('')
+const refreshing = ref(false)
+const clinicKey = (visit:Visit) => String(visit.clinic_id ?? 'direct')
+const clinicLabel = (visit:Visit) => visit.clinic
+  ? [visit.clinic,visit.city].filter(Boolean).join(' · ')
+  : t('حجز مباشر','Direct booking')
+const clinics = computed(() => {
+  const list = new Map<string, string>()
+  for (const visit of props.visits) list.set(clinicKey(visit), clinicLabel(visit))
+  const names = [...list.values()]
+  return [...list].map(([id, name]) => ({
+    id, name: names.indexOf(name) === names.lastIndexOf(name) ? name : name+' #'+id,
+  }))
+})
+watch(clinics, list => {
+  if (!list.some(item => item.id === clinic.value)) clinic.value = ''
+})
+function clearFilters() {
+  query.value = clinic.value = state.value = ''
+}
+function refreshVisits() {
+  if (refreshing.value) return
+  refreshing.value = true
+  router.reload({
+    only:['visits','today','unread_count'],
+    onFinish:()=>{refreshing.value=false},
+  })
+}
 const schedulePanel = ref<HTMLElement>()
 
 function selectDate(event: Event) {
@@ -27,7 +54,7 @@ function selectDate(event: Event) {
 function showUpcoming() {
   tab.value = 0
   filter.value = 'upcoming'
-  query.value = clinic.value = ''
+  clearFilters()
   schedulePanel.value?.scrollIntoView({ block: 'start', behavior: paused.value ? 'instant' : 'smooth' })
 }
 const now=ref(Date.now()/1000)
@@ -37,8 +64,10 @@ const next=computed(()=>props.visits.find(v=>v.start>=now.value && v.status==='s
 const todayVisits=computed(()=>props.visits.filter(v=>v.date===props.today))
 const upcoming=computed(()=>props.visits.filter(v=>v.status==='scheduled' && v.start>=now.value))
 const range=computed(()=>filter.value==='today'?todayVisits.value:filter.value==='date'?props.visits.filter(v=>v.date===day.value):filter.value==='upcoming'?upcoming.value:[...props.visits].reverse())
+const visitState = (visit:Visit) => visit.arrived && visit.status === 'scheduled' ? 'arrived' : visit.status
 const visible = computed(() => range.value.filter(visit =>
-  (!clinic.value || visit.clinic === clinic.value)
+  (!state.value || visitState(visit) === state.value)
+  && (!clinic.value || clinicKey(visit) === clinic.value)
   && visit.patient.toLocaleLowerCase().includes(query.value.trim().toLocaleLowerCase())
 ))
 const lang=()=>t('ar-PS-u-nu-latn','en-GB')
@@ -78,6 +107,17 @@ function requestLeave(){
     error.value=errors.from==='booked'?t('عندك حجوزات خلال الإجازة. راجع المواعيد أولًا.','Review existing appointments during this leave first.'):errors.from==='overlap'?t('هذه الفترة تتداخل مع إجازة أخرى.','Leave periods overlap.'):t('تحقق من التواريخ','Check the dates')
   }})
 }
+function checkIn(v:Visit) {
+  pending.value = {
+    title:t('تأكيد وصول المريض؟','Confirm patient arrival?'),
+    detail:[v.patient, clinicLabel(v), v.time].join(' · '),
+    confirm:()=>{
+      action.expected = v.start
+      action.status = ''
+      action.patch('/doctor/visits/'+v.id+'/check-in',options())
+    },
+  }
+}
 function changeVisit(v:Visit,status:string){
   pending.value={title:status==='cancelled'?t('إلغاء الموعد؟','Cancel appointment?'):t('تأكيد إتمام الزيارة؟','Mark visit complete?'),detail:[v.patient,dateLabel(v.date),v.time].join(' · '),confirm:()=>{
     action.expected=v.start
@@ -86,7 +126,7 @@ function changeVisit(v:Visit,status:string){
   }}
 }
 function options(){
-  return {preserveScroll:true,onSuccess:()=>{notice.value=t('تم التحديث','Updated');error.value=''},onError:errors=>error.value=errors.expected?t('تغيّر وقت الموعد. راجع الموعد قبل المحاولة مجددًا.','The appointment time changed. Review it before trying again.'):t('تعذر التحديث. راجع حالة الموعد.','Could not update. Check visit status.'),onFinish:()=>pending.value=null}
+  return {preserveScroll:true,onSuccess:()=>{notice.value=t('تم التحديث','Updated');error.value=''},onError:errors=>error.value=errors.expected?t('تغيّرت بيانات الموعد. حدّث القائمة وراجع الزيارة.','The visit changed. Refresh the list and review the visit.'):t('تعذر التحديث. راجع حالة الموعد.','Could not update. Check visit status.'),onFinish:()=>pending.value=null}
 }
 function remove(id:number,detail:string){
   pending.value={title:t('إلغاء الإجازة وإتاحة الحجز؟','Remove leave and reopen booking?'),detail,confirm:()=>action.delete('/doctor/leaves/'+id,options())}
@@ -112,7 +152,7 @@ watch(tab,()=>notice.value=error.value='')
             <p class="next-date">{{next.date===today?t('اليوم','Today'):dateLabel(next.date)}}</p>
             <hr>
             <h3><bdi>{{next.patient}}</bdi></h3>
-            <p class="next-clinic"><MapPin :size="16"/><bdi>{{next.clinic||t('حجز مباشر','Direct booking')}}</bdi></p>
+            <p class="next-clinic"><MapPin :size="16"/><bdi>{{clinicLabel(next)}}</bdi></p>
             <button class="textlink" @click="showUpcoming">{{t('المواعيد القادمة','Upcoming visits')}} <ArrowRight class="arrow" :size="18"/></button>
           </template>
           <p v-else>{{t('لا توجد زيارات قادمة','No upcoming visits')}}</p>
@@ -120,7 +160,7 @@ watch(tab,()=>notice.value=error.value='')
         <section class="summary" aria-labelledby="today-heading">
           <h2 id="today-heading">{{t('اليوم في العيادة','Today at a glance')}}</h2>
           <dl>
-            <div><dt>{{t('مواعيد محجوزة','Scheduled')}}</dt><dd>{{todayVisits.filter(v=>v.status==='scheduled').length}}</dd></div>
+            <div><dt>{{t('بانتظار الوصول','Expected')}}</dt><dd>{{todayVisits.filter(v=>visitState(v)==='scheduled').length}}</dd></div>
             <div><dt>{{t('وصلوا للعيادة','Checked in')}}</dt><dd>{{todayVisits.filter(v=>v.arrived && v.status==='scheduled').length}}</dd></div>
             <div><dt>{{t('زيارات مكتملة','Completed')}}</dt><dd>{{todayVisits.filter(v=>v.status==='completed').length}}</dd></div>
           </dl>
@@ -137,30 +177,44 @@ watch(tab,()=>notice.value=error.value='')
             <div class="range" role="group" :aria-label="t('فترة المواعيد','Visit range')">
               <button v-for="(name,key) in {today:t('اليوم','Today'),upcoming:t('القادمة','Upcoming'),all:t('الكل','All')}" :key="key" :aria-pressed="filter===key" @click="filter=key">{{name}}</button>
             </div>
+            <button class="textlink refresh-visits" :disabled="refreshing" :aria-busy="refreshing" @click="refreshVisits">
+              <RefreshCw :size="16"/>{{refreshing?t('جارٍ التحديث','Refreshing'):t('تحديث','Refresh')}}
+            </button>
             <label class="date-input">{{t('تاريخ محدّد','Specific date')}}
               <input type="date" :value="day" :class="{chosen:filter==='date'}" @change="selectDate">
             </label>
           </div>
           <div class="lookup">
             <label class="search"><Search :size="18"/><input type="search" v-model="query" :aria-label="t('اسم المريض','Patient name')" :placeholder="t('ابحث باسم المريض','Search by patient name')"></label>
+            <select v-model="state" :aria-label="t('حالة الزيارة','Visit status')">
+              <option value="">{{t('كل الحالات','All statuses')}}</option>
+              <option value="scheduled">{{t('بانتظار الوصول','Expected')}}</option>
+              <option value="arrived">{{t('وصلوا للعيادة','Checked in')}}</option>
+              <option value="completed">{{t('مكتملة','Completed')}}</option>
+              <option value="cancelled">{{t('ملغاة','Cancelled')}}</option>
+            </select>
             <select v-if="clinics.length>1" v-model="clinic" :aria-label="t('تصفية حسب العيادة','Filter by clinic')">
               <option value="">{{t('كل العيادات','All clinics')}}</option>
-              <option v-for="name in clinics" :key="name" :value="name">{{name}}</option>
+              <option v-for="item in clinics" :key="item.id" :value="item.id">{{item.name}}</option>
             </select>
           </div>
           <div v-if="!visible.length" class="empty">
             <CalendarDays :size="26"/>
-            <h3>{{query || clinic?t('لا توجد مواعيد تطابق البحث','No matching visits'):t('لا توجد مواعيد في هذه الفترة','No visits in this period')}}</h3>
-            <button v-if="query || clinic" class="textlink" @click="query='';clinic=''">{{t('مسح التصفية','Clear filters')}}</button>
+            <h3>{{query || clinic || state?t('لا توجد مواعيد تطابق البحث','No matching visits'):t('لا توجد مواعيد في هذه الفترة','No visits in this period')}}</h3>
+            <button v-if="query || clinic || state" class="textlink" @click="clearFilters">{{t('مسح التصفية','Clear filters')}}</button>
             <button v-else-if="upcoming.length && filter!=='upcoming'" class="textlink" @click="filter='upcoming'">{{t('عرض المواعيد القادمة','See upcoming visits')}}</button>
           </div>
           <template v-for="(visit,i) in visible" :key="visit.id">
             <h3 class="date" v-if="!i || visible[i-1].date!==visit.date">{{dateLabel(visit.date)}}</h3>
             <article class="visit">
               <div class="visit-time"><strong><bdi>{{visit.time}}</bdi></strong><small><bdi>{{visit.end}}</bdi></small></div>
-              <div class="patient"><strong><bdi>{{visit.patient}}</bdi></strong><small><bdi>{{visit.clinic||t('حجز مباشر','Direct booking')}}</bdi></small></div>
+              <div class="patient"><strong><bdi>{{visit.patient}}</bdi></strong><small><bdi>{{clinicLabel(visit)}}</bdi></small></div>
               <div class="tools">
                 <span class="state" :class="{arrived:visit.arrived && visit.status==='scheduled',cancelled:visit.status==='cancelled',completed:visit.status==='completed'}">{{visit.arrived && visit.status==='scheduled'?t('وصل المريض','Checked in'):label(visit)}}</span>
+                <button v-if="!visit.documented && !visit.arrived && visit.status==='scheduled' && visit.date===today"
+                  class="check-in" @click="checkIn(visit)">
+                  <UserCheck :size="17"/>{{t('تسجيل الوصول','Check in')}}
+                </button>
                 <button v-if="!visit.documented && visit.status==='scheduled' && visit.start<=now" @click="changeVisit(visit,'completed')">{{t('إتمام','Complete')}}</button>
                 <button class="danger" v-if="!visit.documented && visit.status==='scheduled'" @click="changeVisit(visit,'cancelled')">{{t('إلغاء','Cancel')}}</button>
               </div>

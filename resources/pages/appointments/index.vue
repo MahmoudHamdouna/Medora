@@ -5,15 +5,18 @@ import { t, specialty } from '../../utils/site'
 
 type Clinic={id:number;name:string;city:string|null;address:string|null}
 type Doctor={id:number;user:{name:string};speciality:string}
-type Visit={id:number;doctor_id:number;doctor:Doctor;clinic_id:number|null;clinic:Clinic|null;starts_at:string;finishes_at:string|null;status:'scheduled'|'completed'|'cancelled'}
+type Visit={checked_in_at:string|null;id:number;doctor_id:number;doctor:Doctor;clinic_id:number|null;clinic:Clinic|null;starts_at:string;finishes_at:string|null;status:'scheduled'|'completed'|'cancelled'}
 const props=defineProps<{appointments:Visit[];available_doctors:{id:number}[]}>()
 const page=usePage()
 const now=ref(Date.now())
 const timer=setInterval(()=>now.value=Date.now(),15000)
 onUnmounted(()=>clearInterval(timer))
 const future=(v:Visit)=>v.status==='scheduled' && Date.parse(v.starts_at)>now.value
-const upcoming=computed(()=>props.appointments.filter(future))
-const past=computed(()=>props.appointments.filter(v=>!future(v)&&v.status!=='cancelled').reverse())
+const jerusalemDay = new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Jerusalem'})
+const currentDay = computed(()=>jerusalemDay.format(now.value))
+const active = (v:Visit) => future(v) || (v.status==='scheduled' && !!v.checked_in_at && jerusalemDay.format(new Date(v.starts_at))===currentDay.value)
+const upcoming=computed(()=>props.appointments.filter(active))
+const past=computed(()=>props.appointments.filter(v=>!active(v)&&v.status!=='cancelled').reverse())
 const cancelled=computed(()=>props.appointments.filter(v=>v.status==='cancelled').reverse())
 const groups=computed(()=>[upcoming.value,past.value,cancelled.value])
 const tab=ref(0)
@@ -47,7 +50,7 @@ const success=computed(()=>({booked:t('تم تأكيد حجزك.','Booking confi
     </section>
     <article v-for="(v,i) in groups[tab]" :key="v.id" :class="{next:tab===0 && i===0}">
       <div class="when">
-        <div v-if="!tab&&!i" class="caption"><CalendarClock :size="19"/>{{t('موعدك التالي','Your next visit')}}</div>
+        <div v-if="!tab&&!i" class="caption"><CalendarClock :size="19"/>{{v.checked_in_at?t('زيارتك الحالية','Current visit'):t('موعدك التالي','Your next visit')}}</div>
         <strong dir="ltr">{{clock(v.starts_at)}}<small v-if="v.finishes_at"> – {{clock(v.finishes_at)}}</small></strong>
         <div>{{date(v)}}</div>
       </div>
@@ -56,7 +59,8 @@ const success=computed(()=>({booked:t('تم تأكيد حجزك.','Booking confi
         <h3><router-link v-if="doctor(v)" :href="'/doctors/'+v.doctor_id"><bdi>{{v.doctor.user.name}}</bdi></router-link><bdi v-else>{{v.doctor.user.name}}</bdi></h3>
         <div class="location"><MapPin :size="17"/><bdi>{{place(v)}}</bdi></div>
       </div>
-      <div v-if="future(v)" class="controls">
+      <div v-if="v.checked_in_at && v.status==='scheduled'">{{t('تم تسجيل وصولك','Checked in')}}</div>
+      <div v-else-if="future(v)" class="controls">
         <router-link class="btn" v-if="doctor(v)" :href="'/appointments/'+v.id+'/reschedule'">{{t('إعادة الجدولة','Reschedule')}}</router-link>
         <button @click="removing=v;cancellation.clearErrors()">{{t('إلغاء الموعد','Cancel appointment')}}</button>
       </div>
