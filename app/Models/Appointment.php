@@ -88,6 +88,20 @@ class Appointment extends Model
         });
     }
 
+    /** Called after the doctor and visit have been locked by the authorized caller. */
+    public function checkIn(int $expected): void
+    {
+        if ($this->starts_at->timestamp !== $expected
+            || $this->status !== AppointmentStatus::SCHEDULED
+            || ! $this->starts_at->isToday() || $this->checked_in_at
+            || $this->clinicalRecord()->exists()) {
+            throw ValidationException::withMessages(['expected' => 'Visit changed. Refresh and try again.']);
+        }
+
+        $this->checked_in_at = now();
+        $this->save();
+    }
+
     public function clinic(): BelongsTo
     {
         return $this->belongsTo(Clinic::class);

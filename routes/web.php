@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\ClinicalController;
+use App\Http\Controllers\DeskController;
 use App\Http\Controllers\DoctorApplicationController;
 use App\Http\Controllers\DoctorController;
 use App\Http\Controllers\DoctorPhotoController;
@@ -33,6 +34,19 @@ Route::middleware('guest')->group(function () {
 
 // Auth routes (only for authenticated users)
 Route::middleware('auth')->group(function () {
+    Route::prefix('desk')->where(['clinic' => '[1-9][0-9]*', 'id' => '[1-9][0-9]*', 'member' => '[1-9][0-9]*'])->controller(DeskController::class)->group(function () {
+        Route::get('/', 'index')->name('desk.index');
+        Route::get('/{clinic}', 'index')->name('desk.branch');
+        Route::get('/{clinic}/slots', 'slots');
+        Route::get('/{clinic}/book/{id?}', 'booking')->name('desk.booking');
+        Route::post('/{clinic}/book', 'book')->middleware('throttle:30,1');
+        Route::put('/{clinic}/book/{id}', 'book');
+        Route::patch('/{clinic}/visits/{id}', 'change');
+        Route::put('/{clinic}/settings', 'settings');
+        Route::post('/{clinic}/team', 'assign')->middleware('throttle:15,1');
+        Route::patch('/{clinic}/team/{member}', 'suspend');
+    });
+
     Route::get('/verification', [DoctorApplicationController::class, 'show'])->name('verification.show');
     Route::post('/verification', [DoctorApplicationController::class, 'store'])->middleware('throttle:10,1')->name('verification.store');
     Route::get('/admin/credentials/{application}/{index}', [DoctorApplicationController::class, 'download'])->whereNumber('index')->name('credentials.download');

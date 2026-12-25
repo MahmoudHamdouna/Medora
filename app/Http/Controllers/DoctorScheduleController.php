@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\AppointmentStatus;
 use App\Enums\Role;
 use App\Models\Doctor;
 use App\Services\DoctorSchedule;
@@ -102,15 +101,7 @@ class DoctorScheduleController extends Controller
             $visit = $this->owner($request)->appointments()->lockForUpdate()->findOrFail($id);
             $data = $request->validate(['expected' => 'required|integer']);
 
-            if ($visit->starts_at->timestamp !== (int) $data['expected']
-                || $visit->status !== AppointmentStatus::SCHEDULED
-                || ! $visit->starts_at->isToday() || $visit->checked_in_at
-                || $visit->clinicalRecord()->exists()) {
-                throw ValidationException::withMessages(['expected' => 'Visit changed. Refresh and try again.']);
-            }
-
-            $visit->checked_in_at = now();
-            $visit->save();
+            $visit->checkIn((int) $data['expected']);
 
             if ($visit->clinic_id !== null) {
                 DB::table('clinic_events')->insert([
