@@ -54,6 +54,7 @@ Route::middleware('auth')->group(function () {
     Route::put('/doctor/hours', [DoctorScheduleController::class, 'hours']);
     Route::post('/doctor/leaves', [DoctorScheduleController::class, 'leave']);
     Route::delete('/doctor/leaves/{id}', [DoctorScheduleController::class, 'remove'])->whereNumber('id');
+    Route::patch('/doctor/visits/{id}/check-in', [DoctorScheduleController::class, 'checkIn'])->whereNumber('id')->name('doctor.visits.check-in');
     Route::patch('/doctor/visits/{id}', [DoctorScheduleController::class, 'visit'])->whereNumber('id');
 
     // Doctors routes

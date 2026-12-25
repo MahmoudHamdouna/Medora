@@ -27,21 +27,38 @@ class AppointmentController extends Controller
 
         if ($doctor) {
             $practices = $profile->practices()->with(['clinic', 'workingHours'])->get();
+            $visits = $profile->appointments()
+                ->select(['id', 'patient_id', 'clinic_id', 'starts_at', 'finishes_at', 'checked_in_at', 'status'])
+                ->withExists('clinicalRecord')
+                ->with(['patient:id,user_id', 'patient.user:id,name', 'clinic:id,name,city'])
+                ->orderBy('starts_at')->orderBy('id')->get();
+
+            Inertia::encryptHistory();
 
             return Inertia::render('appointments/doctor', [
                 'schedules' => $practices->isEmpty() ? [DoctorSchedule::settings($profile, null)] : $practices->map(fn ($p) => DoctorSchedule::settings($profile, $p)),
                 'leaves' => $profile->leaves()->where('ends_at', '>', now())->orderBy('starts_at')->get()->map(fn ($l) => ['id' => $l->id, 'from' => $l->starts_at->toDateString(), 'until' => $l->ends_at->subDay()->toDateString()]),
                 'today' => today()->toDateString(),
-                'visits' => $profile->appointments()->withExists('clinicalRecord')->with(['patient.user:id,name', 'clinic:id,name'])->orderBy('starts_at')->get()->map(fn ($v) => [
-                    'arrived' => (bool) $v->checked_in_at, 'documented' => $v->clinical_record_exists, 'id' => $v->id, 'patient' => $v->patient->user->name, 'clinic' => $v->clinic?->name, 'status' => $v->status->value,
-                    'date' => $v->starts_at->toDateString(), 'time' => $v->starts_at->format('H:i'), 'end' => ($v->finishes_at ?? $v->starts_at->copy()->addMinutes(30))->format('H:i'), 'start' => $v->starts_at->timestamp,
+                'visits' => $visits->map(fn ($visit) => [
+                    'id' => $visit->id,
+                    'arrived' => (bool) $visit->checked_in_at,
+                    'documented' => $visit->clinical_record_exists,
+                    'patient' => $visit->patient->user->name,
+                    'clinic_id' => $visit->clinic_id,
+                    'clinic' => $visit->clinic?->name,
+                    'city' => $visit->clinic?->city,
+                    'status' => $visit->status->value,
+                    'date' => $visit->starts_at->toDateString(),
+                    'time' => $visit->starts_at->format('H:i'),
+                    'end' => ($visit->finishes_at ?? $visit->starts_at->copy()->addMinutes(30))->format('H:i'),
+                    'start' => $visit->starts_at->timestamp,
                 ]),
-            ]);
+            ])->toResponse($request)->header('Cache-Control', 'private, no-store');
         }
 
         return Inertia::render('appointments/index', [
             'appointments' => $profile->appointments()
-                ->select(['id', 'doctor_id', 'clinic_id', 'starts_at', 'finishes_at', 'status'])
+                ->select(['id', 'doctor_id', 'clinic_id', 'starts_at', 'finishes_at', 'status', 'checked_in_at'])
                 ->with(['doctor:id,user_id,speciality', 'doctor.user:id,name'])
                 ->with('clinic:id,name,city,address')
                 ->orderBy('starts_at')->get(),
@@ -54,7 +71,7 @@ class AppointmentController extends Controller
     {
         $user = $request->user();
         abort_unless($user->role === Role::PATIENT && $user->patient, 403);
-        $visit = $id !== null ? $user->patient->appointments()->where('status', 'scheduled')->where('starts_at', '>', now())->findOrFail($id) : null;
+        $visit = $id !== null ? $user->patient->appointments()->where('status', 'scheduled')->whereNull('checked_in_at')->where('starts_at', '>', now())->findOrFail($id) : null;
         $doctorId = $visit?->doctor_id ?? $request->integer('doctor');
 
         return Inertia::render('appointments/booking', [
@@ -99,7 +116,7 @@ class AppointmentController extends Controller
         DB::transaction(function () use ($visits, $id, $data, $cancel, $doctorId) {
             Doctor::lockForUpdate()->findOrFail($doctorId);
             $visit = $visits->where('doctor_id', $doctorId)->lockForUpdate()->findOrFail($id);
-            if ($visit->status !== AppointmentStatus::SCHEDULED || ! $visit->starts_at->isFuture() || $visit->starts_at->timestamp !== (int) $data['expected']) {
+            if ($visit->status !== AppointmentStatus::SCHEDULED || $visit->checked_in_at || ! $visit->starts_at->isFuture() || $visit->starts_at->timestamp !== (int) $data['expected']) {
                 throw ValidationException::withMessages(['expected' => 'Visit changed. Refresh and try again.']);
             }
             if ($cancel) {
