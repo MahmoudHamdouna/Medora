@@ -4,13 +4,19 @@ Medora is a bilingual healthcare platform for patients, doctors, clinic teams an
 
 ## Booking and availability
 
-Medora currently includes the bilingual public pages, account access, profiles, doctor verification submissions, the directory and appointment scheduling. Registration is open to patients and doctors. Doctors awaiting approval land on verification. Approved doctors land on their schedule. Patients land in the directory, while staff and administrators land on their profiles.
+Medora currently includes the bilingual public pages, account access, profiles, doctor verification submissions, the directory and appointment scheduling. Registration is open to patients and doctors. Doctors awaiting approval land on verification. Approved doctors land on their schedule. Patients land on their dashboard after sign-in unless they started a directory search. Staff and administrators land on their profiles.
 
 - Patients can open the next available slot from the directory, choose a doctor and clinic, book from tomorrow onward, and reschedule or cancel their own upcoming visits.
 - Approved doctors can manage weekly shifts, visit duration, time off and appointment status. The default schedule runs daily from 09:00 to 17:00 in Jerusalem time with 30-minute visits.
 - The server rechecks availability on save. A change to the appointment start time invalidates pending changes from older views.
 
-Patient dashboards, the notification inbox, medical records, clinic workspaces, administration and deployment automation are planned for later imports.
+## Patient dashboard and notifications
+
+The dashboard at `/dashboard` shows the next scheduled visit, the three latest notifications and the doctor and visit date from the latest published report. Draft reports and clinical notes stay out of the dashboard response.
+
+Patients and doctors can open their own inbox at `/notifications`. Each page contains up to 15 alerts. Marking all alerts as read includes older pages and leaves other accounts unchanged. The bell checks the unread count every 30 seconds while the tab is visible and refreshes when the user returns.
+
+Full medical records, clinic workspaces, administration and deployment automation are planned for later imports.
 
 ## Verify a fresh checkout
 
