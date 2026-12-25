@@ -74,6 +74,7 @@ function submit() {
         <template v-else>
           <h2><BadgeCheck/>{{t('تم اعتماد حسابك','Account approved')}}</h2>
           <p>{{t('يمكن للمرضى الآن العثور عليك في دليل الأطباء.','Patients can now find you in the directory.')}}</p>
+          <router-link class="btn" href="/appointments">{{t('عرض المواعيد','View schedule')}}</router-link>
         </template>
       </section>
     </div>

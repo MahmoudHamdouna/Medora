@@ -10,6 +10,11 @@ type AvailableDoctor = {
   slot:{ date:string; time:string; clinic_id:number|null }
 }
 const available = computed(() => page.props.availableDoctors as AvailableDoctor[] || [])
+function bookingLink({id,slot}:AvailableDoctor) {
+  const params = new URLSearchParams({doctor:String(id),date:slot.date,time:slot.time})
+  if (slot.clinic_id !== null) params.set('clinic',String(slot.clinic_id))
+  return '/appointments/new?' + params
+}
 function dateLabel(date:string) {
   return new Date(date+'T12:00:00').toLocaleDateString(t('ar-PS-u-nu-latn','en-GB'),{weekday:'short',day:'numeric',month:'short'})
 }
@@ -25,8 +30,9 @@ const query = ref('')
 const expanded = ref(false)
 const searching = computed(() => !visitor.value || visitor.value.role === 'patient')
 const destination = computed(() => {
+  if (visitor.value?.role !== 'doctor') return ['/profile',t('ملفي الشخصي','My profile')]
   if (visitor.value?.role === 'doctor' && !page.props.doctor_approved) return ['/verification',t('متابعة طلب الاعتماد','Check verification')]
-  return ['/profile',t('ملفي الشخصي','My profile')]
+  return ['/appointments',t('عرض جدول المواعيد','View schedule')]
 })
 const slide = ref(0)
 const slides = ['/care/care.webp','/care/story0.webp','/care/story3.webp']
@@ -215,7 +221,7 @@ const questions = [
           <span><bdi>{{doctor.name}}</bdi><small>{{specialty(doctor.speciality)}}</small></span>
         </router-link>
         <time><CalendarCheck :size="18"/>{{dateLabel(doctor.slot.date)}} · <bdi>{{doctor.slot.time}}</bdi></time>
-        <router-link class="textlink" :href="'/doctors/'+doctor.id">{{t('عرض الملف','View profile')}}<ArrowRight class="arrow" :size="17"/></router-link>
+        <router-link class="textlink" :href="bookingLink(doctor)">{{t('احجز الموعد','Book visit')}}<ArrowRight class="arrow" :size="17"/></router-link>
       </article>
       <router-link class="textlink" href="/doctors">{{t('كل الأطباء','All doctors')}}<ArrowRight class="arrow" :size="17"/></router-link>
     </section>

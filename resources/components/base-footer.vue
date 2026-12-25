@@ -35,6 +35,7 @@ function openPrivacy(){
         <div v-else-if="carePage" class="links">
           <router-link v-if="visitor.role==='doctor'" href="/verification">{{t('الاعتماد','Verification')}}</router-link>
           <router-link v-if="visitor.role==='patient'" href="/doctors">{{t('دليل الأطباء','Doctors')}}</router-link>
+          <router-link v-if="visitor.role==='patient'||page.props.doctor_approved" href="/appointments">{{t('المواعيد','Appointments')}}</router-link>
           <router-link href="/profile">{{t('ملفي الشخصي','My profile')}}</router-link>
         </div>
         <router-link v-else href="/profile">{{t('ملفي الشخصي','My profile')}}</router-link>

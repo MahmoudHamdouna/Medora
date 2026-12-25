@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Search, MapPin, ArrowRight, SearchX, Clock3 } from '@lucide/vue'
-import { t, specialty, specialties } from '../../utils/site'
+import { Search, MapPin, CalendarCheck, ArrowRight, SearchX, Clock3 } from '@lucide/vue'
+import { t, specialty, visitor, specialties } from '../../utils/site'
 import './directory.css'
 
 const page=usePage()
@@ -14,6 +14,16 @@ function slotDate(slot: EarliestSlot) {
 }
 function slotClinic(doctor: DirectoryDoctor, slot: EarliestSlot) {
   return doctor.bookable_clinics.find(clinic => clinic.id === slot.clinic_id)?.name
+}
+function bookingUrl(doctor: DirectoryDoctor) {
+  const query = new URLSearchParams({ doctor: String(doctor.id) })
+  const slot = earliestSlots.value[doctor.id]
+  if (slot) {
+    query.set('date', slot.date)
+    query.set('time', slot.time)
+    if (slot.clinic_id !== null) query.set('clinic', String(slot.clinic_id))
+  }
+  return '/appointments/new?' + query
 }
 const search=ref('')
 watch(()=>page.url,url=>{
@@ -83,6 +93,7 @@ const suffix=computed(()=>search.value.trim()?'?q='+encodeURIComponent(search.va
         </div>
         <div class="links">
           <router-link class="textlink" :href="'/doctors/'+doctor.id+suffix">{{t('عرض الملف','View profile')}}<ArrowRight class="arrow" :size="17"/></router-link>
+          <router-link v-if="visitor.role==='patient' && (!doctor.practices_exists||doctor.bookable_clinics.length)" class="btn" :href="bookingUrl(doctor)"><CalendarCheck :size="18"/>{{t('حجز موعد','Book visit')}}</router-link>
         </div>
       </article>
       <div class="empty" v-if="!filtered.length"><SearchX :size="36"/><p>{{search?t('لم نجد طبيبًا يطابق بحثك. جرّب اسمًا أو تخصصًا آخر.','No matches. Try another name or specialty.'):t('لا يوجد أطباء في الدليل حاليًا.','No doctors are listed yet.')}}</p></div>
