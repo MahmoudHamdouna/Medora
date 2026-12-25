@@ -2,20 +2,27 @@
 
 Medora is a bilingual healthcare platform for patients, doctors, clinic teams and administrators. The application brings appointment booking, clinic scheduling and visit follow-up into one place.
 
-## Repository status
+## Database foundation
 
-This repository is being populated in stages from an existing application. The first batch contains the repository settings, local environment template, package manifests, lockfiles and frontend build configuration. The application source will follow in later batches.
+This stage imports the Laravel 13 bootstrap, schema, Eloquent models, appointment scheduling service, role checks and factories. It includes the session-free health endpoint at `/up`. Public pages, sign-in, dashboards and deployment workflows are scheduled for later batches. The site root does not serve a page yet.
 
-## Check the dependency setup
+## Verify a fresh checkout
 
-Use PHP 8.4 with Intl, Zip and PDO SQLite, Composer 2, and Node.js 24 with npm. Run these commands from the repository root.
+Use PHP 8.4 with Intl, Zip and PDO SQLite, and Composer 2. Run the following commands from the root of a new checkout with no external database variables set. Keep local credentials, database exports and uploaded documents out of Git.
 
 ```sh
-composer validate --strict --no-check-publish
-composer install --no-scripts --no-interaction --prefer-dist
-npm ci --ignore-scripts
+composer install --no-interaction --prefer-dist
+php -r "if (!file_exists('.env')) copy('.env.example', '.env');"
+php artisan key:generate
+php -r "if (!file_exists('database/database.sqlite')) touch('database/database.sqlite');"
+php artisan migrate
+composer test
 ```
 
-Composer's application hooks need Laravel's `artisan` entry point. Keep scripts disabled for this batch. The dev server, migrations, frontend build and application tests require the remaining source files.
+Generate the application key only on initial setup. The example environment uses SQLite. Migrations create an empty schema, and the tests use synthetic records in a separate in-memory SQLite database.
 
-Keep local credentials, database exports and uploaded documents out of Git. The included `.env.example` contains development defaults only.
+To check the HTTP bootstrap, run `php artisan serve` and open [the health endpoint](http://127.0.0.1:8000/up). It returns the application status and release revision. Use the tests to verify the database rules.
+
+## Branches
+
+Open feature pull requests against `develop`. Promote a tested release from `develop` to `main` after review. Production deployment will require separate manual approval once the delivery workflow is enabled.
