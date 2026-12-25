@@ -10,6 +10,12 @@ Medora currently includes the bilingual public pages, account access, profiles, 
 - Approved doctors can manage weekly shifts, visit duration, time off and appointment status. The default schedule runs daily from 09:00 to 17:00 in Jerusalem time with 30-minute visits.
 - The server rechecks availability on save. A change to the appointment start time invalidates pending changes from older views.
 
+## Doctor dashboard
+
+Approved doctors can filter their own visits by date, clinic, patient name and status. The daily summary separates expected patients, checked-in patients and completed visits. Refreshing the visit list preserves the current filters.
+
+A doctor can confirm arrival once for a scheduled visit on its appointment day in Jerusalem time. The server checks the appointment time again while holding the visit lock. Clinic visits also create a clinic activity entry. After check-in the patient can see the arrival status and can no longer move or cancel the appointment. A checked-in visit stays on the patient dashboard that day until it is closed.
+
 ## Patient dashboard and notifications
 
 The dashboard at `/dashboard` shows the next scheduled visit, the three latest notifications and the doctor and visit date from the latest published report. Draft reports and clinical notes stay out of the dashboard response.
