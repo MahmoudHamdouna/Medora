@@ -41,7 +41,7 @@ const links=computed(()=>{
   const home=['/',t('الرئيسية','Home')]
   const profile=['/profile',t('ملفي الشخصي','My profile')]
   switch(visitor.value?.role){
-    case 'patient':return [home,['/doctors',t('دليل الأطباء','Doctors')],['/appointments',t('مواعيدي','Appointments')],profile]
+    case 'patient':return [['/dashboard',t('لوحتي','Dashboard')],['/doctors',t('دليل الأطباء','Doctors')],['/appointments',t('مواعيدي','Appointments')],profile]
     case 'doctor':return [home,...(page.props.doctor_approved?[['/appointments',t('المواعيد','Appointments')]]:[]),['/verification',t('الاعتماد','Verification')],profile]
     case 'staff':
     case 'admin':return [home,profile]
@@ -68,6 +68,7 @@ function active(path:string){
         <button class="mobile-action" v-else @click="router.delete('/logout')">{{t('خروج','Sign out')}}</button>
       </nav>
       <div class="actions">
+        <visit-bell v-if="visitor && ['patient','doctor'].includes(visitor.role)"/>
         <button :aria-label="t('English','العربية')" class="language" @click="arabic=!arabic"><Globe2 :size="18"/>{{ t('EN','العربية') }}</button>
         <template v-if="!visitor">
           <router-link class="login" href="/login">{{t('تسجيل الدخول','Sign in')}}</router-link>
