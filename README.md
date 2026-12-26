@@ -62,11 +62,21 @@ npm run build
 composer test
 ```
 
-On an empty installation, run `php artisan medora:init-admin` once to create the first administrator. Choose a password of at least 12 characters at the hidden prompt. The command refuses to run if an administrator already exists. Create any additional administrators from the panel.
+For an installation without sample data, run `php artisan medora:init-admin` once to create the first administrator. Choose a password of at least 12 characters at the hidden prompt. The command refuses to run if an administrator already exists. Create any additional administrators from the panel.
 
 Generate the application key only on initial setup. The example environment uses SQLite. Migrations create an empty schema, and the tests use synthetic records in a separate in-memory SQLite database.
 
 To browse the [home page](http://127.0.0.1:8000), run `php artisan serve` and visit the local URL. Verify the release at [the health endpoint](http://127.0.0.1:8000/up). It returns the application status and release revision. Use the tests to verify the database rules.
+
+## Local demo and verification
+
+To populate an **empty** local database, run `php artisan db:seed` after migrations and before creating an administrator. The demo includes its own admin. It skips databases that already contain users or organizations and refuses to run outside local or testing environments.
+
+The seeder creates 45 synthetic accounts, four clinics in two organizations, 216 appointments, sample reports and notifications. It prints the location of a private file under `storage/app/private/medora-demo-*.txt` with a unique password per account. Keep it off Git and delete it when no longer needed. Tests never write real login files to your installation. See the [Arabic walkthrough](docs/demo-ar.md) for accounts and scenarios.
+
+After installing the locked dependencies and building the assets, run `composer test` for the PHP suite. Run `npm run test:browser` with the Vite dev server stopped for an isolated browser check. The browser test starts a temporary loopback PHP server with a new key, storage directory and SQLite database. It uses Edge on Windows and Chrome elsewhere. Set `BROWSER_PATH` to a compatible Chromium executable to override that choice. It checks sign-in, redirects, language direction, page loading and horizontal overflow for five roles across desktop and mobile widths. It does not cover every interaction or device.
+
+Run `composer audit --locked` and `npm audit` to review package advisories. These checks reflect the advisory databases at the time they run.
 
 ## Branches
 

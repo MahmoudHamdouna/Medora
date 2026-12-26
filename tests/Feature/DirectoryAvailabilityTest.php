@@ -5,8 +5,10 @@ namespace Tests\Feature;
 use App\Models\Doctor;
 use App\Models\Organization;
 use App\Models\Patient;
+use App\Services\DoctorSchedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase;
+use Illuminate\Support\Facades\DB;
 
 class DirectoryAvailabilityTest extends TestCase
 {
@@ -62,5 +64,30 @@ class DirectoryAvailabilityTest extends TestCase
         $this->actingAs($patient->user)->get('/doctors')->assertInertia(fn ($page) => $page
             ->where('earliestSlots.'.$direct->id, ['date' => $end->toDateString(), 'time' => '10:30', 'clinic_id' => null])
             ->where('earliestSlots.'.$closed->id, null));
+    }
+
+    public function test_directory_slot_lookup_batches_queries_as_doctor_count_grows(): void
+    {
+        $clinic = Organization::create(['name' => 'Network'])->clinics()->create(['name' => 'Branch']);
+        $clinic->doctors()->attach(Doctor::factory()->approved()->create());
+
+        $measure = function (int $expected): int {
+            DB::flushQueryLog();
+            DB::enableQueryLog();
+            try {
+                $doctors = Doctor::forDirectory()->get();
+                $slots = DoctorSchedule::earliestForDirectory($doctors, today()->addDay());
+                $this->assertCount($expected, array_filter($slots));
+
+                return count(DB::getQueryLog());
+            } finally {
+                DB::disableQueryLog();
+                DB::flushQueryLog();
+            }
+        };
+
+        $baseline = $measure(1);
+        $clinic->doctors()->attach(Doctor::factory()->approved()->count(11)->create());
+        $this->assertSame($baseline, $measure(12));
     }
 }
