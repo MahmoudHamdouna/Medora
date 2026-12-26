@@ -23,3 +23,15 @@ services:
         generateValue: true
       - key: DATABASE_URL
         sync: false
+      - key: MEDORA_UPLOADS_DISK
+        value: s3
+      - key: MEDORA_S3_ENDPOINT
+        sync: false
+      - key: MEDORA_S3_REGION
+        sync: false
+      - key: MEDORA_S3_BUCKET
+        sync: false
+      - key: MEDORA_S3_KEY
+        sync: false
+      - key: MEDORA_S3_SECRET
+        sync: false
