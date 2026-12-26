@@ -47,7 +47,7 @@ const form = useForm({
         <button v-if="form.isDirty" type="button" class="textlink" :disabled="form.processing" @click="form.reset();form.clearErrors()">{{t('تراجع عن التغييرات','Discard changes')}}</button>
       </div>
     </form>
-    <section class="preferences">
+    <section class="preferences" v-if="user.role==='patient'">
       <h2>{{t('تفضيلات العرض','Display preferences')}}</h2>
       <div><span>{{t('اللغة','Language')}}</span><button class="textlink" @click="arabic=!arabic">{{t('English','العربية')}}</button></div>
       <div><span>{{t('الحركة','Motion')}}</span><button class="textlink" @click="toggleMotion">{{paused?t('تشغيل الحركة','Enable motion'):t('إيقاف الحركة','Pause motion')}}</button></div>
