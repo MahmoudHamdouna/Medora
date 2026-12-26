@@ -28,7 +28,7 @@ Patients can view finalized reports, filter visits with prescriptions and print 
 
 Doctors retain access to their own reports. Patients can grant or revoke access to the wider record from each appointment. Sharing covers health details and finalized reports. Access starts at the appointment time and ends at completion, cancellation, rescheduling, revocation or 24 hours from the start, whichever comes first. An open view closes when the tab is hidden or within one minute. The patient can review the latest 20 successful full-record views.
 
-Use synthetic data only for this demo. Printed copies do not include a digital signature. Deployment automation is planned for a later stage.
+Use synthetic data only for this demo. Printed copies do not include a digital signature. See the [deployment guide](deploy/README.md) for Docker checks and Render staging.
 
 ## Clinic desk
 
@@ -80,4 +80,4 @@ Run `composer audit --locked` and `npm audit` to review package advisories. Thes
 
 ## Branches
 
-Open feature pull requests against `develop`. Promote a tested release from `develop` to `main` after review. Production deployment will require separate manual approval once the delivery workflow is enabled.
+Open feature pull requests against `develop`. Promote a tested release from `develop` to `main` after review. Render tracks successful checks on develop once staging is connected. Production requires a manual workflow run on main and separate configuration.
