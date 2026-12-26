@@ -77,9 +77,11 @@ class AccountAccessTest extends TestCase
         $data = $this->registration('doctor');
         $this->post('/register', $data)->assertSessionHasErrors(['speciality', 'qualification']);
         $this->assertDatabaseCount('users', 0);
-        $this->post('/register', $data + ['speciality' => 'ENT', 'qualification' => 'MD'])->assertRedirect('/verification');
+        $this->post('/register', $data + ['speciality' => 'ENT', 'qualification' => 'MD'])->assertRedirect('/verify-email');
         $this->assertFalse(Doctor::sole()->isApproved());
-        $this->get('/verification')->assertInertia(fn ($page) => $page->where('application.status', 'draft'));
+        $this->get('/verification')->assertRedirect('/verify-email');
+        $this->post('/verification', [])->assertRedirect('/verify-email');
+        $this->actingAs(Doctor::sole()->user)->get('/verify-email')->assertOk();
         $this->delete('/logout')->assertRedirect('/');
         $this->post('/login', $data)->assertRedirect('/verification');
     }

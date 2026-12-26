@@ -27,7 +27,7 @@ const env = {
   CREDENTIALS_ROOT: join(vault, 'credentials'), DB_CONNECTION: 'sqlite',
   DATABASE_URL: 'null', DB_DATABASE: join(temp, 'demo.sqlite'), BCRYPT_ROUNDS: '4',
   SESSION_DRIVER: 'file', SESSION_SECURE_COOKIE: 'false', SESSION_DOMAIN: 'null',
-  VIEW_COMPILED_PATH: join(storage, 'framework/views'), MAIL_MAILER: 'array',
+  VIEW_COMPILED_PATH: join(storage, 'framework/views'), MAIL_MAILER: 'array', BREVO_API_KEY: '', MEDORA_UPLOADS_DISK: 'local',
   CACHE_DRIVER: 'array', CACHE_STORE: 'array', QUEUE_CONNECTION: 'sync',
 }
 const options = { env, windowsHide: true, stdio: 'ignore' }
@@ -90,6 +90,35 @@ try {
     if (role === 'patient' || role === 'doctor') {
       await page.goto(base)
       await check('/', '#welcome-title')
+    }
+    if (role === 'patient' || role === 'doctor') {
+      for (const path of ['/reset-password','/forgot-password']) {
+        await page.goto(base + path)
+        await check(path, '#security-title')
+      }
+    }
+    if (role === 'patient') {
+      // Only the disposable fixture is modified. Use the actual broker with no mail service.
+      const token = execFileSync('php', ['-r', String.raw`
+        require 'vendor/autoload.php';
+        $app = require 'bootstrap/app.php';
+        $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+        if (config('database.default') !== 'sqlite' || config('database.connections.sqlite.url')
+            || config('database.connections.sqlite.database') !== getenv('DB_DATABASE')) exit(1);
+        echo Illuminate\Support\Facades\Password::createToken(App\Models\User::where('email', 'patient@demo.medora.test')->sole());
+      `], { ...options, stdio: ['ignore', 'pipe', 'ignore'], encoding: 'utf8' }).trim()
+      assert(token.length > 32)
+      const email = 'patient@demo.medora.test'
+      const password = randomBytes(16).toString('hex')
+      await page.goto(base + '/reset-password#' + new URLSearchParams({ email, token }), { waitUntil: 'domcontentloaded' })
+      await check('/reset-password', '#security-title')
+      const fields = page.locator('input[autocomplete="new-password"]')
+      await fields.nth(0).fill(password)
+      await fields.nth(1).fill(password)
+      await page.locator('form button.btn').click()
+      await page.waitForURL(base + '/login')
+      accounts.set(email, password)
+      console.log('Single-use password reset reached sign-in')
     }
     await page.goto(base + '/login')
     await check('/login', '#account-title')
