@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { chromium } from 'playwright-core'
+import { checkExperience } from './experience.mjs'
 
 assert(existsSync('public/build/manifest.json') && !existsSync('public/hot'), 'Stop Vite dev and run npm run build first')
 const host = '127.0.0.1'
@@ -63,7 +64,7 @@ try {
   const errors = []
   for (const [role, lang, width, routes] of [
     ['admin', 'ar', 1366, ['/admin', '/admin/organizations', '/admin/clinics']],
-    ['patient', 'ar', 390, ['/dashboard', '/doctors', '/records', '/notifications']],
+    ['patient', 'ar', 390, ['/dashboard', '/doctors', '/appointments', '/appointments/new', '/records', '/notifications', '/profile']],
     ['doctor', 'en', 1366, ['/appointments', '/profile']],
     ['manager', 'ar', 1366, ['/desk']],
     ['reception', 'en', 390, ['/desk']],
@@ -90,6 +91,7 @@ try {
     if (role === 'patient' || role === 'doctor') {
       await page.goto(base)
       await check('/', '#welcome-title')
+      await checkExperience(page, '/', role, check)
     }
     await page.goto(base + '/login')
     await check('/login', '#account-title')
@@ -109,6 +111,7 @@ try {
     for (const path of routes) {
       if (path !== routes[0]) await page.goto(base + path, { waitUntil: 'domcontentloaded' })
       await check(path, path === '/admin' ? '.dw-overview' : 'main h1')
+      await checkExperience(page, path, role, check)
       if (path === '/desk') assert.equal(await page.locator('.desk-tabs').count(), role === 'manager' ? 1 : 0)
     }
     await context.close()
