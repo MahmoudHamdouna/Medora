@@ -1,0 +1,33 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: medora
+      POSTGRES_PASSWORD: disposable-tests
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U medora -d medora"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  app:
+    build:
+      context: ..
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      MEDORA_KEY_BASE64: ${TEST_KEY_BASE64:?Generate a disposable key}
+      RENDER_EXTERNAL_URL: https://medora.example.test
+      RENDER: "true"
+      RENDER_GIT_COMMIT: ${TEST_REVISION:-local}
+      DB_SSLMODE: disable
+      DATABASE_URL: postgresql://medora:disposable-tests@db:5432/medora
+    ports:
+      - "127.0.0.1::8080"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/up"]
+      interval: 4s
+      timeout: 5s
+      retries: 15

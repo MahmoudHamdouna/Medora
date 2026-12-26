@@ -1,0 +1,25 @@
+# Staging only. The production release is a separate, manual operation.
+services:
+  - type: web
+    name: medora-staging
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: develop
+    autoDeployTrigger: checksPass
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /up
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: APP_ENV
+        value: staging
+      - key: APP_DEBUG
+        value: "false"
+      - key: SESSION_COOKIE
+        value: medora_stage_session
+      - key: MEDORA_KEY_BASE64
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
