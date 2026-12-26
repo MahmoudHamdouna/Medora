@@ -18,10 +18,16 @@ class DoctorPhotoController extends Controller
         abort_unless($owner || $doctor->isApproved(), 404);
 
         $path = $doctor->profile_photo_path;
-        $disk = Storage::disk('local');
+        $disk = Storage::disk('photos');
         abort_unless($path && $disk->exists($path), 404);
 
-        return response()->file($disk->path($path), [
+        // The remote disk has no local path. Photos are capped at 2 MiB on upload.
+        $bytes = $disk->get($path);
+        $mime = (new \finfo(FILEINFO_MIME_TYPE))->buffer($bytes);
+        abort_unless(in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true), 404);
+
+        return response($bytes, 200, [
+            'Content-Type' => $mime,
             'Cache-Control' => 'private, no-store',
             'X-Content-Type-Options' => 'nosniff',
         ]);
@@ -34,7 +40,7 @@ class DoctorPhotoController extends Controller
         $data = $request->validate([
             'photo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:min_width=128,min_height=128,max_width=1024,max_height=1024'],
         ]);
-        $disk = Storage::disk('local');
+        $disk = Storage::disk('photos');
         $path = $disk->putFile('private/doctor-photos', $data['photo']);
         if (! $path) {
             throw ValidationException::withMessages(['photo' => 'storage_failed']);
@@ -60,7 +66,7 @@ class DoctorPhotoController extends Controller
 
         $previous = $this->replace($request, null);
         if ($previous) {
-            Storage::disk('local')->delete($previous);
+            Storage::disk('photos')->delete($previous);
         }
 
         return back();
