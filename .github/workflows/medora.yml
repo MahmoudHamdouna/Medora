@@ -65,7 +65,9 @@ jobs:
           curl -fsS "$base/up" | jq -e --arg sha "$TEST_REVISION" '.status == "ok" and .revision == $sha'
           curl -fsS -H 'X-Forwarded-Proto: https' "$base/" -o /tmp/medora.html
           grep -q '/build/assets/' /tmp/medora.html
-          curl -fsS "$base/admin/login" -o /dev/null
+          curl -fsS -H 'X-Forwarded-Proto: https' "$base/admin/login" -o /tmp/admin-login.html
+          grep -Fq 'href="/favicon/mark.svg"' /tmp/admin-login.html
+          curl -fsS "$base/favicon/mark.svg" -o /dev/null
 
           docker compose exec -T app test ! -e /var/www/html/.env
           test "$(docker compose exec -T db psql -U medora -Atc 'select count(*) from users')" = 0

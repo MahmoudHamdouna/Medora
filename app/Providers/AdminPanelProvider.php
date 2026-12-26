@@ -15,7 +15,7 @@ class AdminPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
-        return $panel->default()->id('admin')->path('admin')->favicon(asset('favicon/mark.svg'))->login()
+        return $panel->default()->id('admin')->path('admin')->favicon('/favicon/mark.svg')->login()
             ->brandName('Medora')
             ->brandLogo(fn () => view('admin.brand'))
             ->darkMode(false)
