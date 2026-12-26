@@ -26,6 +26,9 @@ class DoctorApplicationController extends Controller
     public function show(Request $request)
     {
         $doctor = $this->doctor($request);
+        if (! $request->user()->hasVerifiedEmail()) {
+            return to_route('verification.notice');
+        }
         $application = $doctor->load('latestApplication')->latestApplication;
 
         return Inertia::render('verification/index', [

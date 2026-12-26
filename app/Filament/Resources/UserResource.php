@@ -65,8 +65,8 @@ class UserResource extends Resource
                             ->options(Role::options())
                             ->required(),
                         TextInput::make('password')->label(__('admin.password'))
-                            ->password()->visibleOn('create')
-                            ->required(fn ($operation) => $operation === 'create')->minLength(8)->dehydrated(fn ($state) => filled($state))->afterStateHydrated(fn ($component) => $component->state(null)),
+                            ->password()->visible(fn (callable $get, $operation) => $operation === 'create' && $get('role') !== Role::STAFF->value)
+                            ->required(fn (callable $get, $operation) => $operation === 'create' && $get('role') !== Role::STAFF->value)->minLength(8)->dehydrated(fn ($state) => filled($state))->afterStateHydrated(fn ($component) => $component->state(null)),
                     ])
                     ->columns(['xl' => 2]),
 
@@ -118,6 +118,10 @@ class UserResource extends Resource
                     ->options(static::getDoctorSpecialityOptions()),
             ])
             ->recordActions([
+                \Filament\Actions\Action::make('invite')
+                    ->label(fn () => app()->isLocale('ar') ? 'إعادة إرسال الدعوة' : 'Resend invitation')
+                    ->visible(fn (User $record) => $record->role === Role::STAFF && ! $record->hasVerifiedEmail())
+                    ->action(fn (User $record) => Pages\CreateUser::sendInvitation($record)),
                 EditAction::make(),
                 DeleteAction::make(),
             ])

@@ -11,7 +11,10 @@ return Application::configure(basePath: dirname(__DIR__))
             $middleware->trustProxies(at: '*', headers: \Illuminate\Http\Request::HEADER_X_FORWARDED_PROTO);
         }
         $middleware->encryptCookies(except: ['dw_language']);
-        $middleware->web(append: [HandleInertiaRequests::class]);
+        $middleware->web(append: [
+            \App\Http\Middleware\CheckWebSession::class,
+            HandleInertiaRequests::class,
+        ]);
         $middleware->redirectGuestsTo('/');
         $middleware->redirectUsersTo('/');
     })

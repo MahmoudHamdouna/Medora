@@ -39,7 +39,12 @@ class ProfileController extends Controller
             'current_medications' => $user->role === Role::PATIENT ? 'nullable|string' : 'nullable',
         ]);
 
-        return DB::transaction(function () use ($user, $validated) {
+        $changingEmail = $validated['email'] !== $user->email;
+        if ($changingEmail) {
+            $request->validate(['current_password' => 'required|current_password']);
+        }
+
+        DB::transaction(function () use ($user, $validated) {
             if ($user->role === Role::DOCTOR) {
                 $doctor = $user->doctor()->lockForUpdate()->firstOrFail();
                 if ($doctor->credentialsLocked() && ($user->name !== $validated['name'] || $doctor->speciality !== $validated['speciality'] || $doctor->qualification !== $validated['qualification'])) {
@@ -66,8 +71,14 @@ class ProfileController extends Controller
                     'current_medications' => $validated['current_medications'] ?? null,
                 ]);
             }
-
-            return back()->with('success', 'Profile updated successfully');
         });
+
+        if ($changingEmail) {
+            $sent = app(\App\Services\AccountMail::class)->sendCode($user);
+
+            return to_route('verification.notice')->with('account_status', $sent ? 'sent' : 'unavailable');
+        }
+
+        return back()->with('success', 'Profile updated successfully');
     }
 }

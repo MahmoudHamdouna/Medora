@@ -24,11 +24,25 @@ Route::get('/up', function () {
 
 Route::get('/', Marketing\ShowIndexController::class)->name('index');
 
+Route::inertia('/forgot-password', 'auth/security', ['mode' => 'forgot'])->middleware('guest')->name('password.request');
+Route::post('/forgot-password', [Security\AccountSecurityController::class, 'forgot'])
+    ->middleware(['guest', 'throttle:5,1,forgot'])->name('password.email');
+Route::inertia('/reset-password', 'auth/security', ['mode' => 'reset'])->middleware('guest')->name('password.reset');
+Route::post('/reset-password', [Security\AccountSecurityController::class, 'reset'])
+    ->middleware(['guest', 'throttle:6,1,reset'])->name('password.update');
+
+Route::middleware('auth')->controller(Security\AccountSecurityController::class)->group(function () {
+    Route::get('/verify-email', 'notice')->name('verification.notice');
+    Route::post('/verify-email', 'verify')->middleware('throttle:5,10,verify')->name('verification.verify');
+    Route::post('/verify-email/resend', 'resend')->middleware('throttle:3,5,resend')->name('verification.send');
+    Route::put('/profile/password', 'change')->middleware('throttle:5,5,change')->name('password.change');
+});
+
 // Guest routes (only for non-authenticated users)
 Route::middleware('guest')->group(function () {
     Route::inertia('/login', 'auth/account', ['register' => false])->name('login');
     Route::inertia('/register', 'auth/account', ['register' => true])->name('register');
-    Route::post('/register', [Security\RegisteredUserController::class, 'store'])->middleware('throttle:10,1')->name('register.store');
+    Route::post('/register', [Security\RegisteredUserController::class, 'store'])->middleware(['throttle:5,1,register','throttle:15,60,register-hour'])->name('register.store');
     Route::post('/login', [Security\AuthenticatedSessionController::class, 'store'])->middleware('throttle:10,1')->name('login.store');
 });
 
@@ -48,7 +62,7 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::get('/verification', [DoctorApplicationController::class, 'show'])->name('verification.show');
-    Route::post('/verification', [DoctorApplicationController::class, 'store'])->middleware('throttle:10,1')->name('verification.store');
+    Route::post('/verification', [DoctorApplicationController::class, 'store'])->middleware('throttle:10,1')->middleware('verified')->name('verification.store');
     Route::get('/admin/credentials/{application}/{index}', [DoctorApplicationController::class, 'download'])->whereNumber('index')->name('credentials.download');
 
     Route::get('/dashboard', PatientDashboardController::class)->name('patient.dashboard');
@@ -63,12 +77,12 @@ Route::middleware('auth')->group(function () {
     Route::put('/doctor/records/{id}', [ClinicalController::class, 'save'])->whereNumber('id');
 
     // Appointments routes
-    Route::get('/appointments/new', [AppointmentController::class, 'booking'])->name('appointments.new');
-    Route::get('/appointments/{id}/reschedule', [AppointmentController::class, 'booking'])->whereNumber('id')->name('appointments.reschedule');
+    Route::get('/appointments/new', [AppointmentController::class, 'booking'])->middleware('verified')->name('appointments.new');
+    Route::get('/appointments/{id}/reschedule', [AppointmentController::class, 'booking'])->whereNumber('id')->middleware('verified')->name('appointments.reschedule');
     Route::get('/appointments', [AppointmentController::class, 'index'])->name('appointments.index');
-    Route::post('/appointments', [AppointmentController::class, 'store'])->name('appointments.store');
+    Route::post('/appointments', [AppointmentController::class, 'store'])->middleware('verified')->name('appointments.store');
 
-    Route::patch('/appointments/{id}', [AppointmentController::class, 'reschedule'])->whereNumber('id');
+    Route::patch('/appointments/{id}', [AppointmentController::class, 'reschedule'])->whereNumber('id')->middleware('verified');
     Route::delete('/appointments/{id}', [AppointmentController::class, 'cancel'])->whereNumber('id');
 
     Route::get('/appointments/slots', [DoctorScheduleController::class, 'slots']);

@@ -15,7 +15,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 /**
  * @mixin IdeHelperUser
  */
-class User extends Authenticatable implements FilamentUser
+class User extends Authenticatable implements FilamentUser, \Illuminate\Contracts\Auth\MustVerifyEmail
 {
     use HasFactory;
 
@@ -37,6 +37,18 @@ class User extends Authenticatable implements FilamentUser
         'password' => 'hashed',
         'role' => Role::class,
     ];
+
+    protected static function booted(): void
+    {
+        static::updating(function (User $user) {
+            if ($user->isDirty('email')) {
+                $user->email_verified_at = null;
+                \Illuminate\Support\Facades\DB::table('password_resets')
+                    ->whereIn('email', [$user->getOriginal('email'), $user->email])->delete();
+            }
+        });
+        static::deleted(fn (User $user) => \Illuminate\Support\Facades\Password::deleteToken($user));
+    }
 
     public function visitAlerts(): HasMany
     {
