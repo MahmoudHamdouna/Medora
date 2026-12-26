@@ -36,6 +36,7 @@ return [
     'details_changed' => 'Details changed after submission. Reject and request a new submission.',
     'branch' => 'Clinic',
     'clinics' => 'Clinics',
+    'organizations' => 'Organizations',
     'organization' => 'Organization',
     'city' => 'City',
     'address' => 'Address',

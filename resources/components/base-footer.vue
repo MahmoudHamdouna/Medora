@@ -40,6 +40,7 @@ function openPrivacy(){
           <router-link v-if="['patient','doctor'].includes(visitor.role)" href="/notifications">{{t('الإشعارات','Notifications')}}</router-link>
           <router-link v-if="visitor.role==='patient'" href="/records">{{t('ملفي الطبي','Health record')}}</router-link>
           <router-link v-if="visitor.role==='staff'" href="/desk">{{t('إدارة العيادة','Clinic desk')}}</router-link>
+          <a v-if="visitor.role==='admin'" href="/admin">{{t('لوحة الإدارة','Admin panel')}}</a>
           <router-link href="/profile">{{t('ملفي الشخصي','My profile')}}</router-link>
         </div>
         <router-link v-else href="/profile">{{t('ملفي الشخصي','My profile')}}</router-link>

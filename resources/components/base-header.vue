@@ -63,6 +63,7 @@ function active(path:string){
           <a v-if="url.includes('#')" :href="url" :aria-current="url==='/#'+section?'location':undefined">{{name}}</a>
           <router-link v-else :href="url" :aria-current="active(url)?'page':undefined">{{name}}</router-link>
         </template>
+        <a v-if="visitor?.role==='admin'" href="/admin">{{t('الإدارة','Admin')}}</a>
         <router-link v-if="homePage && !visitor" class="menu-login" href="/login">{{t('تسجيل الدخول','Sign in')}}</router-link>
         <router-link class="mobile-action" v-if="!visitor" href="/register">{{t('إنشاء حساب','Register')}}</router-link>
         <button class="mobile-action" v-else @click="router.delete('/logout')">{{t('خروج','Sign out')}}</button>

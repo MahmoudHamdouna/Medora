@@ -22,7 +22,7 @@ class AuthenticatedSessionController extends Controller
 
             return match (Auth::user()->role) {
                 Role::STAFF => to_route('desk.index'),
-                Role::ADMIN => to_route('profile.show'),
+                Role::ADMIN => Inertia::location(url('/admin')),
                 Role::DOCTOR => to_route(Auth::user()->doctor?->isApproved() ? 'appointments.index' : 'verification.show'),
                 Role::PATIENT => $request->filled('q')
                     ? to_route('doctors.index', ['q' => $request->string('q')->limit(160, '')->toString()])
