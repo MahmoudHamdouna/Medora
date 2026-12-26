@@ -30,6 +30,7 @@ const query = ref('')
 const expanded = ref(false)
 const searching = computed(() => !visitor.value || visitor.value.role === 'patient')
 const destination = computed(() => {
+  if (visitor.value?.role === 'staff') return ['/desk',t('إدارة العيادة','Clinic desk')]
   if (visitor.value?.role !== 'doctor') return ['/profile',t('ملفي الشخصي','My profile')]
   if (visitor.value?.role === 'doctor' && !page.props.doctor_approved) return ['/verification',t('متابعة طلب الاعتماد','Check verification')]
   return ['/appointments',t('عرض جدول المواعيد','View schedule')]
