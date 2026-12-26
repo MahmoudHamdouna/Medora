@@ -86,6 +86,17 @@ class DoctorApprovalTest extends TestCase
         $first->decide($admin, 'approved');
     }
 
+    public function test_a_missing_document_still_requires_an_admin_and_returns_not_found(): void
+    {
+        $doctor = Doctor::factory()->create();
+        $this->actingAs($doctor->user)->post('/verification', $this->documents())->assertRedirect('/verification');
+        $application = DoctorApplication::sole();
+        $link = route('credentials.download', [$application, 0]);
+        Storage::disk('credentials')->delete($application->documents[0]['path']);
+        $this->get($link)->assertForbidden();
+        $this->actingAs(User::factory()->create())->get($link)->assertNotFound();
+    }
+
     public function test_missing_oversized_and_invalid_documents_are_rejected(): void
     {
         $doctor = Doctor::factory()->create();
