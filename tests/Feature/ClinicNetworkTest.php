@@ -2,14 +2,19 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Resources\ClinicResource\Pages\CreateClinic;
+use App\Filament\Resources\ClinicResource\Pages\EditClinic;
+use App\Filament\Resources\ClinicResource\PracticesRelationManager;
 use App\Models\Doctor;
 use App\Models\Organization;
 use App\Models\Patient;
+use App\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Livewire\Livewire;
 
 class ClinicNetworkTest extends TestCase
 {
@@ -19,6 +24,29 @@ class ClinicNetworkTest extends TestCase
     {
         parent::setUp();
         $this->withoutVite();
+    }
+
+    public function test_clinic_administration_and_doctor_assignment(): void
+    {
+        $doctor = Doctor::factory()->approved()->create();
+        $this->actingAs($doctor->user)->get('/admin/clinics')->assertForbidden();
+        $this->actingAs(User::factory()->create());
+        $organization = Organization::create(['name' => 'Example']);
+        $this->get('/admin/clinics/create')->assertOk()->assertSee('المؤسسة');
+        Livewire::test(CreateClinic::class)
+            ->fillForm(['name' => 'Main', 'organization_id' => $organization->id, 'is_active' => true])
+            ->call('create')->assertHasNoFormErrors();
+        $clinic = $organization->clinics()->sole();
+        $this->get('/admin/clinics/'.$clinic->id.'/edit')->assertOk();
+        Livewire::test(PracticesRelationManager::class, [
+            'ownerRecord' => $clinic,
+            'pageClass' => EditClinic::class,
+        ])->callTableAction('create', data: [
+            'doctor_id' => $doctor->id, 'is_active' => true,
+            'duration_minutes' => 30,
+        ])->assertHasNoTableActionErrors();
+        $this->assertTrue($doctor->bookableClinics()->sole()->is($clinic));
+        $this->get('/admin/clinics')->assertOk()->assertSee('Main');
     }
 
     public function test_membership_and_appointments_are_specific_to_each_organization(): void
@@ -32,6 +60,7 @@ class ClinicNetworkTest extends TestCase
         $one->members()->attach($doctor->user_id, ['role' => 'owner']);
         $this->assertSame('owner', $doctor->user->organizations()->first()->pivot->role);
         $this->assertFalse($doctor->user->organizations()->whereKey($two->id)->exists());
+        $this->actingAs($doctor->user)->get('/admin')->assertForbidden();
         $north->practices()->create(['doctor_id' => $doctor->id, 'duration_minutes' => 30]);
         $south->practices()->create(['doctor_id' => $doctor->id, 'duration_minutes' => 45]);
         $this->assertCount(2, $doctor->clinics);
@@ -48,6 +77,7 @@ class ClinicNetworkTest extends TestCase
         $this->assertSame(0, $two->appointments()->count());
         $this->assertTrue($one->appointments()->first()->clinic->is($north));
         $this->get('/appointments')->assertInertia(fn ($page) => $page->where('appointments.0.clinic.name', 'North'));
+        $this->actingAs(User::factory()->create())->get('/admin/appointments/'.$one->appointments()->sole()->id.'/edit')->assertOk();
     }
 
     public function test_old_visits_survive_clinic_onboarding_without_being_reassigned(): void

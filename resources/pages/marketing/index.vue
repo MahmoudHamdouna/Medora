@@ -161,6 +161,7 @@ const questions = [
         <p>{{t('اختر طبيبك، احجز موعدك، وتابع تقاريرك ووصفاتك بعد الزيارة. كلّ ذلك في مكان واحد.','Choose your doctor, book a visit and keep track of your reports and prescriptions in one place.')}}</p>
         <div class="choices">
           <a v-if="searching" href="#specialties" class="btn">{{t('استكشف التخصصات','Explore specialties')}}<ArrowRight class="arrow" :size="17"/></a>
+          <a v-else-if="visitor?.role==='admin'" href="/admin" class="btn">{{t('لوحة الإدارة','Admin panel')}}</a>
           <router-link v-else :href="destination[0]" class="btn">{{destination[1]}}<ArrowRight class="arrow" :size="18"/></router-link>
           <a href="#how" class="textlink"><Play :size="16" fill="currentColor"/>{{t('شاهد كيف نعمل','How it works')}}</a>
         </div>

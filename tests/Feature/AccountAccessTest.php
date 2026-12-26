@@ -100,7 +100,7 @@ class AccountAccessTest extends TestCase
     {
         foreach ([Role::STAFF, Role::ADMIN] as $role) {
             $user = User::factory()->create(['role' => $role]);
-            $this->post('/login', ['email' => $user->email, 'password' => 'password'])->assertRedirect($role === Role::STAFF ? '/desk' : '/profile');
+            $this->post('/login', ['email' => $user->email, 'password' => 'password'])->assertRedirect($role === Role::STAFF ? '/desk' : '/admin');
             $this->get('/profile')->assertOk();
             $this->delete('/logout')->assertRedirect('/');
             $this->assertGuest();
