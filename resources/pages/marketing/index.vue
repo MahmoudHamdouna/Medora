@@ -26,6 +26,12 @@ function tilt(event:PointerEvent) {
   el.style.setProperty('--yaw', ((event.clientX-box.left)/box.width-0.5)*24+'deg')
 }
 
+function resetTilt(event:PointerEvent) {
+  const el = event.currentTarget as HTMLElement
+  el.style.removeProperty('--pitch')
+  el.style.removeProperty('--yaw')
+}
+
 const query = ref('')
 const expanded = ref(false)
 const searching = computed(() => !visitor.value || visitor.value.role === 'patient')
@@ -166,7 +172,7 @@ const questions = [
           <a href="#how" class="textlink"><Play :size="16" fill="currentColor"/>{{t('شاهد كيف نعمل','How it works')}}</a>
         </div>
       </div>
-      <div class="hero-gallery" @pointerenter="hovering=$event.pointerType==='mouse'" @pointerleave="hovering=false" @focusin="galleryFocused=true" @focusout="onGalleryFocusOut">
+      <div class="hero-gallery" role="group" :aria-label="t('صور الرعاية الطبية','Care gallery')" @pointerenter="hovering=$event.pointerType==='mouse'" @pointerleave="hovering=false" @focusin="galleryFocused=true" @focusout="onGalleryFocusOut">
         <div class="photos" aria-hidden="true">
           <img v-for="(src,i) in slides" v-show="i===0 || seen.has(i)" :key="src" :class="{active:i===slide}"
             :src="i===0 || seen.has(i) ? src : undefined" width="1254" height="1254" :fetchpriority="i===0?'high':'low'" alt="">
@@ -193,12 +199,19 @@ const questions = [
       <div class="department-heading">
         <div>
           <h2 id="specialty-title">{{t('تصفّح التخصصات الطبية','Browse medical specialties')}}</h2>
-          <p>{{t('اختر تخصصًا أو ابحث باسم الطبيب للعثور على موعد مناسب.','Choose a specialty or search by name to find a time that suits you.')}}</p>
+          <p>{{searching?t('ابحث بالاسم أو اختر تخصصًا لعرض الأطباء ومواعيدهم.','Search by name or choose a specialty to see doctors and opening times.'):t('تعرّف على التخصصات المتاحة في دليل الأطباء.','Explore specialties in the doctor directory.')}}</p>
         </div>
       </div>
+      <form v-if="searching" class="searchbox" role="search" @submit.prevent="findDoctor(query.trim())">
+        <Search :size="21" aria-hidden="true"/>
+        <input id="search" v-model="query" type="search" maxlength="160" enterkeyhint="search"
+          :placeholder="t('اسم الطبيب أو التخصص','Doctor name or specialty')"
+          :aria-label="t('اسم الطبيب أو التخصص','Doctor name or specialty')">
+        <button class="btn">{{t('بحث','Search')}} <ArrowRight class="arrow" :size="17"/></button>
+      </form>
       <div id="specialty-list">
         <button v-for="([key,ar,en],i) in ordered.slice(0,expanded?ordered.length:5)" :key="key"
-          @pointermove="tilt" :class="key" :style="{'--i':i%5}" @click="findDoctor(key)">
+          @pointermove="tilt" :class="key" :style="{'--i':i%5}" @click="findDoctor(key)" @pointerleave="resetTilt">
           <img :src="'/care/'+key+'.webp'" alt="" width="360" height="360" loading="lazy">
           <span>{{t(ar,en)}}</span>
         </button>
@@ -206,13 +219,6 @@ const questions = [
       <button class="textlink" aria-controls="specialty-list" :aria-expanded="expanded" @click="expanded=!expanded">
         {{expanded?t('عرض أقل','Show less'):t('كل التخصصات','All specialties')}}<ChevronDown :size="18"/>
       </button>
-      <form v-if="searching" class="searchbox" role="search" @submit.prevent="findDoctor(query.trim())">
-        <Search :size="21" aria-hidden="true"/>
-        <input id="search" v-model="query" type="search" maxlength="160"
-          :placeholder="t('اسم الطبيب أو التخصص','Doctor name or specialty')"
-          :aria-label="t('اسم الطبيب أو التخصص','Doctor name or specialty')">
-        <button class="btn">{{t('ابحث الآن','Search now')}} <ArrowRight class="arrow" :size="17"/></button>
-      </form>
     </section>
     <section v-if="available.length" class="wrap openings" aria-labelledby="available-title" data-reveal>
       <h2 id="available-title">{{t('أقرب المواعيد المتاحة','Next available visits')}}</h2>

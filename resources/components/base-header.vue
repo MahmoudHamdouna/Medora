@@ -6,10 +6,17 @@ const open=ref(false)
 const menuButton=ref<HTMLButtonElement>()
 const mast=ref<HTMLElement>()
 const section=ref('')
+async function toggleMenu(){
+  open.value = !open.value
+  if (!open.value) return
+  await nextTick()
+  mast.value?.querySelector<HTMLElement>('#main-nav a')?.focus({preventScroll:true})
+}
 const page=usePage()
 const homePage=computed(()=>page.url.split(/[?#]/)[0]==='/')
 function outside(event:Event){
-  if(!mast.value?.contains(event.target as Node))open.value=false
+  const target = event.target as Node
+  if (open.value && !mast.value?.querySelector('nav')?.contains(target) && !menuButton.value?.contains(target)) open.value=false
 }
 function trackSection(){
   if(!homePage.value || visitor.value){section.value='';return}
@@ -59,6 +66,9 @@ function active(path:string){
     <div class="wrap bar">
       <brand-mark/>
       <nav id="main-nav" :class="{open}" @click="open=false" :aria-label="t('القائمة','Navigation')">
+        <div v-if="visitor" class="menu-identity">
+          <bdi>{{visitor.name}}</bdi>
+        </div>
         <template v-for="[url,name] in links" :key="url">
           <a v-if="url.includes('#')" :href="url" :aria-current="url==='/#'+section?'location':undefined">{{name}}</a>
           <router-link v-else :href="url" :aria-current="active(url)?'page':undefined">{{name}}</router-link>
@@ -66,7 +76,7 @@ function active(path:string){
         <a v-if="visitor?.role==='admin'" href="/admin">{{t('الإدارة','Admin')}}</a>
         <router-link v-if="homePage && !visitor" class="menu-login" href="/login">{{t('تسجيل الدخول','Sign in')}}</router-link>
         <router-link class="mobile-action" v-if="!visitor" href="/register">{{t('إنشاء حساب','Register')}}</router-link>
-        <button class="mobile-action" v-else @click="router.delete('/logout')">{{t('خروج','Sign out')}}</button>
+        <button class="mobile-action sign-out" v-else @click="router.delete('/logout')"><LogOut :size="17"/>{{t('خروج','Sign out')}}</button>
       </nav>
       <div class="actions">
         <visit-bell v-if="visitor && ['patient','doctor'].includes(visitor.role)"/>
@@ -77,7 +87,7 @@ function active(path:string){
           <router-link v-else class="btn" href="/register">{{t('إنشاء حساب','Register')}}</router-link>
         </template>
         <button v-else class="btn" @click="router.delete('/logout')"><LogOut :size="16"/>{{ t('خروج','Sign out') }}</button>
-        <button ref="menuButton" aria-controls="main-nav" class="hamburger" @click="open=!open" :aria-expanded="open" :aria-label="t('القائمة','Menu')"><X v-if="open"/><Menu v-else/></button>
+        <button ref="menuButton" aria-controls="main-nav" class="hamburger" @click="toggleMenu" :aria-expanded="open" :aria-label="t('القائمة','Menu')"><X v-if="open"/><Menu v-else/></button>
       </div>
     </div>
   </header>
@@ -94,13 +104,30 @@ nav{gap:clamp(14px,1.7vw,28px)}
   .btn{padding-inline:15px}
 }
 @media(max-width:980px){
-  nav.open{gap:19px;box-shadow:0 18px 24px #103f370e}
-  nav a,nav button{min-height:32px;display:flex;align-items:center}
-  nav [aria-current]::after{bottom:-2px}
+  nav.open{
+    grid-template-columns:minmax(0,1fr);gap:2px;padding:12px var(--gutter) 18px;
+    box-shadow:0 16px 28px -16px #111e5033;border-block-start:1px solid var(--line)
+  }
+  nav.open :is(a,button,.menu-identity){
+    display:flex;align-items:center;gap:8px;min-height:46px;width:100%;
+    padding-inline:14px;border-radius:10px;font-size:1rem;white-space:normal;overflow-wrap:anywhere
+  }
+  nav.open .menu-identity{color:var(--muted);font-size:.9rem;border-bottom:1px solid var(--line);border-radius:0;margin-bottom:6px}
+  nav [aria-current]{background:var(--brand-surface);font-weight:600}
+  nav [aria-current]::after{inset:12px auto;inset-inline-start:0;width:3px;height:auto}
+  nav.open .sign-out{color:var(--danger)}
+  .hamburger{min-width:40px}
+  .language{min-height:44px;min-width:30px;justify-content:center}
+  .mast:not(.landing){position:sticky;top:0}
+  @media(prefers-reduced-motion:no-preference){
+    nav.open{animation:menu-open .2s ease-out}
+    @keyframes menu-open{from{opacity:0;translate:0 -6px}}
+  }
 }
 @media(max-width:380px){.mast .bar{gap:6px}}
 
-.menu-login{display:none}
+.menu-login,.menu-identity{display:none}
+@media(min-width:741px){nav.open .mobile-action{display:none}}
 .landing .booking{gap:10px}
 @media(max-width:980px){
   .landing .login{display:none}
@@ -115,6 +142,7 @@ nav{gap:clamp(14px,1.7vw,28px)}
 @media(max-width:365px){
   .landing .actions .booking svg{display:none}
   .landing .brand{font-size:17px}
-  .landing .actions{gap:6px}
+  .landing .actions{gap:5px}
+  .landing .actions .booking{padding-inline:8px}
 }
 </style>

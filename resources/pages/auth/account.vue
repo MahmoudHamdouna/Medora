@@ -14,8 +14,13 @@ const doctor=computed(()=>props.register && form.role==='doctor')
 const title=computed(()=>!props.register?t('تسجيل الدخول','Sign in'):professional.value?t('البيانات المهنية','Professional details'):t('إنشاء حساب','Create an account'))
 const photo=computed(()=>doctor.value?'story3.webp':'care.webp')
 const heading=ref<HTMLElement>()
+const capsLock=ref(false)
+function updateCapsLock(event:KeyboardEvent){
+  capsLock.value=event.getModifierState('CapsLock')
+}
 watch(professional,async()=>{
   visible.value=false
+  capsLock.value=false
   await nextTick()
   heading.value?.focus({preventScroll:true})
   window.scrollTo({top:0,behavior:'instant'})
@@ -31,6 +36,7 @@ function submit(){
     .post((props.register?'/register':'/login')+suffix,{
       onError(errors){
         if(errors.email||errors.password||errors.first_name||errors.last_name) professional.value=false
+        nextTick(()=>document.querySelector<HTMLInputElement>('.account input[aria-invalid=true]')?.focus())
       }
     })
 }
@@ -74,10 +80,11 @@ function submit(){
             </template>
           </template>
           <template v-if="!professional">
-            <label>{{t('البريد الإلكتروني','Email address')}}<span class="field-icon"><Mail :size="19"/><input type="email" maxlength="255" autocomplete="email" placeholder="name@example.com" dir="ltr" v-model.trim="form.email" required></span></label>
+            <label>{{t('البريد الإلكتروني','Email address')}}<span class="field-icon"><Mail :size="19"/><input type="email" :aria-invalid="!!form.errors.email" maxlength="255" autocomplete="email" placeholder="name@example.com" dir="ltr" v-model.trim="form.email" required></span></label>
             <div class="password">
+              <small v-if="capsLock" class="caps-warning" role="status">{{t('مفتاح الأحرف الكبيرة مفعّل','Caps Lock is on')}}</small>
               <label for="password">{{t('كلمة المرور','Password')}}</label>
-              <div class="field-icon"><LockKeyhole :size="19"/><input id="password" dir="ltr" :type="visible?'text':'password'" :autocomplete="register?'new-password':'current-password'" v-model="form.password" :minlength="register?8:undefined" :maxlength="register?72:undefined" required>
+              <div class="field-icon"><LockKeyhole :size="19"/><input id="password" dir="ltr" @keyup="updateCapsLock" @keydown="updateCapsLock" @blur="capsLock=false" :aria-invalid="!!form.errors.password" :type="visible?'text':'password'" :autocomplete="register?'new-password':'current-password'" v-model="form.password" :minlength="register?8:undefined" :maxlength="register?72:undefined" required>
               <button type="button" aria-controls="password" :aria-label="visible?t('إخفاء كلمة المرور','Hide password'):t('إظهار كلمة المرور','Show password')" @click="visible=!visible"><EyeOff v-if="visible" :size="19"/><Eye v-else :size="19"/></button></div>
             </div>
             <small v-if="register">{{t('استخدم 8 أحرف على الأقل.','Use at least 8 characters.')}}</small>

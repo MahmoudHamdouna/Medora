@@ -20,24 +20,39 @@
     <title>{{ $copy[$arabic ? 0 : 1] }} | Medora</title>
     <style>
         * { box-sizing: border-box; }
-        body { margin: 0; min-height: 100vh; display: grid; align-content: center; background: #f7f9fd; color: #142349; font: 1rem/1.75 system-ui,sans-serif; }
-        main { width: min(92%, 640px); margin: 2rem auto; padding: clamp(24px, 7vw, 58px); background: white; border: 1px solid #dce3f0; border-radius: 20px; }
-        .brand { display: inline-flex; align-items: center; gap: 9px; color: #142349; font-weight: 750; text-decoration: none; }
-        .mark { width: 25px; height: 25px; background: #3046c7; border-radius: 50% 50% 50% 8%; border: 4px solid #3046c7; box-shadow: inset 0 0 0 4px #aff9ec; }
-        .code { color: #3046c7; font-weight: 700; margin-top: 26px; }
-        h1 { line-height: 1.25; margin: 8px 0 12px; font-size: clamp(26px, 5vw, 42px); }
-        p { margin: 0; color: #4d5e7b; }
-        .home { display: inline-block; margin-top: 26px; padding: 10px 16px; border-radius: 10px; background: #3046c7; color: white; font-weight: 600; text-decoration: none; }
-        a:focus-visible { outline: 3px solid #ba7428; outline-offset: 4px; }
+        body { margin:0; min-height:100svh; display:grid; place-items:center; background:#f7f9fd; color:#131f40; font:1rem/1.8 system-ui,sans-serif; }
+        main { width:min(89%,940px); margin:40px auto; }
+        .brand { display:inline-flex; align-items:center; gap:8px; color:inherit; font:700 28px/1 Arial,sans-serif; letter-spacing:-1.4px; text-decoration:none; }
+        .layout { display:grid; grid-template-columns:1fr 44%; gap:6%; align-items:center; margin-top:32px; padding-block:48px; border-block:1px solid #dce3f0; }
+        .code { color:#3648db; font:700 clamp(84px,13vw,170px)/1 Arial,sans-serif; text-align:center; letter-spacing:-.06em; }
+        svg { display:block; width:100%; margin-top:10px; }
+        h1 { line-height:1.35; margin:0 0 12px; font-size:clamp(27px,3.1vw,42px); text-wrap:balance; }
+        p { margin:0; color:#4d5e7b; }
+        .home { display:inline-block; margin-top:26px; padding:10px 24px; border-radius:99px; background:#3648db; color:white; font-weight:600; text-decoration:none; }
+        .home:hover { background:#2233a8; }
+        a:focus-visible { outline:3px solid #3648db; outline-offset:4px; }
+        @media(max-width:680px) {
+            .layout { grid-template-columns:1fr; gap:30px; padding-block:32px; }
+            .code { grid-row:1; width:min(80%,290px); margin:auto; }
+        }
     </style>
 </head>
 <body>
     <main>
-        <a class="brand" dir="ltr" href="{{ url('/') }}"><span class="mark" aria-hidden="true"></span>Medora</a>
-        <div class="code" dir="ltr">{{ $code }}</div>
-        <h1>{{ $copy[$arabic ? 0 : 1] }}</h1>
-        <p>{{ $copy[$arabic ? 2 : 3] }}</p>
-        <a class="home" href="{{ url('/') }}">{{ $arabic ? 'العودة إلى الرئيسية' : 'Back to home' }}</a>
+        <a class="brand" dir="ltr" href="{{ url('/') }}"><img src="/favicon/mark.svg" width="36" height="36" alt="">Medora</a>
+        <div class="layout">
+            <div>
+                <h1>{{ $copy[$arabic ? 0 : 1] }}</h1>
+                <p>{{ $copy[$arabic ? 2 : 3] }}</p>
+                <a class="home" href="{{ url('/') }}">{{ $arabic ? 'العودة إلى الرئيسية' : 'Back to home' }}</a>
+            </div>
+            <div class="code" dir="ltr">{{ $code }}
+                <svg viewBox="0 0 360 60" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 32H105Q116 32 121 25T135 32H149L157 41L167 4L181 56L193 26L201 32H217Q230 13 243 32H345"/>
+                    <circle cx="349" cy="32" r="6" fill="#aff9ec"/>
+                </svg>
+            </div>
+        </div>
     </main>
 </body>
 </html>

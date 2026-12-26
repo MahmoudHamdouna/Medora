@@ -44,7 +44,7 @@ function openPrivacy(){
           <router-link href="/profile">{{t('ملفي الشخصي','My profile')}}</router-link>
         </div>
         <router-link v-else href="/profile">{{t('ملفي الشخصي','My profile')}}</router-link>
-        <a v-if="!landing && !carePage" class="top" href="#top" :aria-label="t('العودة للأعلى','Back to top')"><ArrowUp :size="20"/></a>
+        <a v-if="!landing" class="top" href="#top" :aria-label="t('العودة للأعلى','Back to top')"><ArrowUp :size="20"/></a>
       </div>
       <div class="fine">
         <small dir="ltr">© {{ new Date().getFullYear() }} Medora</small>
@@ -80,6 +80,13 @@ a:hover{color:var(--seafoam)}
   .care .links{gap:0 20px}
   .care .fine{flex-direction:column;gap:0;padding:20px 0}
   .care small{margin-bottom:6px}
+}
+.care .top{display:grid;place-items:center;min-height:44px;min-width:44px;border-radius:50%}
+.care .top:hover{background:var(--seafoam);color:var(--brand-navy)}
+@media(max-width:820px){
+  .care .end:has(.top){justify-content:space-between}
+  .care .links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid #ffffff30;padding-top:12px}
+  .care .fine{align-items:start}
 }
 .closing{display:flex;align-items:center;gap:4%;padding-block:38px 25px;border-bottom:1px solid #ffffff30}
 .closing h2{font-size:clamp(22px,3vw,44px);line-height:1.35;text-wrap:balance}
