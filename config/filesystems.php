@@ -2,6 +2,27 @@
 
 use App\Enums\FilesystemDisk;
 
+$uploadDriver = env('MEDORA_UPLOADS_DISK', 'local');
+if (! in_array($uploadDriver, ['local', 's3'], true)) {
+    throw new InvalidArgumentException('MEDORA_UPLOADS_DISK must be local or s3.');
+}
+
+$remote = [
+    'driver' => 's3',
+    'key' => env('MEDORA_S3_KEY'),
+    'secret' => env('MEDORA_S3_SECRET'),
+    'region' => env('MEDORA_S3_REGION'),
+    'bucket' => env('MEDORA_S3_BUCKET'),
+    'endpoint' => env('MEDORA_S3_ENDPOINT'),
+    'use_path_style_endpoint' => true,
+    'visibility' => 'private',
+    'throw' => true,
+    'request_checksum_calculation' => 'when_required',
+    'response_checksum_validation' => 'when_required',
+    'http' => ['connect_timeout' => 4, 'timeout' => 20],
+    'retries' => 2,
+];
+
 return [
     /*
     |--------------------------------------------------------------------------
@@ -30,7 +51,14 @@ return [
     */
 
     'disks' => [
-        'credentials' => [
+        'photos' => $uploadDriver === 's3' ? $remote : [
+            'driver' => 'local',
+            'root' => storage_path('app'),
+            'visibility' => 'private',
+            'throw' => true,
+        ],
+
+        'credentials' => $uploadDriver === 's3' ? $remote + ['root' => 'private/credentials'] : [
             'driver' => 'local',
             'root' => env('CREDENTIALS_ROOT', storage_path('app/private/credentials')),
             'visibility' => 'private',

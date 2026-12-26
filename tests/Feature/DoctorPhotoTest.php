@@ -16,7 +16,7 @@ class DoctorPhotoTest extends TestCase
     public function test_doctor_photo_is_displayed_and_can_be_replaced_and_removed(): void
     {
         $this->withoutVite();
-        $disk = Storage::fake('local');
+        $disk = Storage::fake('photos');
         $doctor = Doctor::factory()->approved()->create();
         $patient = Patient::factory()->create();
 
@@ -51,13 +51,24 @@ class DoctorPhotoTest extends TestCase
 
     public function test_unapproved_doctors_can_preview_their_own_photo_only(): void
     {
-        Storage::fake('local');
+        Storage::fake('photos');
         $doctor = Doctor::factory()->create();
         $this->actingAs($doctor->user)->from('/profile')->post('/profile/photo', ['photo' => $this->photo()])
             ->assertSessionHasNoErrors();
         $url = $doctor->fresh()->profile_photo_url;
         $this->get($url)->assertOk();
         $this->actingAs(Patient::factory()->create()->user)->get($url)->assertNotFound();
+    }
+
+    public function test_missing_or_unexpected_photo_data_is_not_served(): void
+    {
+        $disk = Storage::fake('photos');
+        $doctor = Doctor::factory()->approved()->create();
+        $path = 'private/doctor-photos/missing.webp';
+        $doctor->forceFill(['profile_photo_path' => $path])->save();
+        $this->actingAs($doctor->user)->get($doctor->profile_photo_url)->assertNotFound();
+        $disk->put($path, '<html>not an image</html>');
+        $this->get($doctor->profile_photo_url)->assertNotFound();
     }
 
     private function photo(): UploadedFile

@@ -90,7 +90,9 @@ class DoctorApplicationController extends Controller
         abort_unless($request->user()->role === Role::ADMIN, 403);
         $document = $application->documents[$index] ?? null;
         abort_unless($document, 404);
-        $bytes = Crypt::decryptString(Storage::disk('credentials')->get($document['path']));
+        $disk = Storage::disk('credentials');
+        abort_unless($disk->exists($document['path']), 404);
+        $bytes = Crypt::decryptString($disk->get($document['path']));
         $name = ($index === 0 ? 'license' : 'certificate-'.$index).'.'.$document['extension'];
 
         return response()->streamDownload(static function () use ($bytes) {
