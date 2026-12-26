@@ -107,6 +107,8 @@ function submit(){
         </select>
       </label>
       <p class="address" v-if="branch?.address"><MapPin :size="16"/><bdi>{{branch.address}}</bdi></p>
+      <p v-if="!selected" class="empty-times">{{t('اختر الطبيب لعرض أوقات الحجز.','Select a doctor to see available times.')}}</p>
+      <p v-else-if="clinics.length && !form.clinic_id" class="empty-times">{{t('اختر العيادة لعرض أوقات الحجز.','Choose a clinic to see available times.')}}</p>
       <div class="week">
         <button type="button" @click="moveWeek(-7)" :disabled="start===minimum" :aria-label="t('الأسبوع السابق','Previous week')"><ChevronLeft class="arrow"/></button>
         <input type="date" required :aria-label="t('التاريخ','Date')" :min="minimum" v-model="form.date">
@@ -119,9 +121,9 @@ function submit(){
       </div>
       <p v-if="staleSuggestion" role="status">{{t('تغيّر توفر الموعد المقترح. اختر وقتًا آخر.','The suggested time is no longer available. Choose another time.')}}</p>
       <div v-if="ready && form.date>=minimum" aria-live="polite">
-        <p v-if="loading">{{t('جارٍ تحميل الأوقات…','Loading times…')}}</p>
-        <button v-else-if="failed" type="button" @click="refresh++">{{t('تعذّر التحميل. حاول مجددًا','Unable to load. Retry')}}</button>
-        <p v-else-if="!slots.length">{{t('لا توجد أوقات متاحة. اختر تاريخًا آخر.','No openings. Choose another date.')}}</p>
+        <slot-loading v-if="loading"/>
+        <button v-else-if="failed" class="textlink" type="button" @click="refresh++">{{t('تعذّر التحميل. حاول مجددًا','Unable to load. Retry')}}</button>
+        <p v-else-if="!slots.length" class="empty-times">{{t('لا توجد أوقات متاحة. اختر تاريخًا آخر.','No openings. Choose another date.')}}</p>
         <fieldset v-else>
           <legend>{{t('توقيت القدس','Jerusalem time')}} · {{duration}} {{t('دقيقة','min')}}</legend>
           <div class="openings" dir="ltr">
@@ -141,7 +143,7 @@ function submit(){
         </div>
         <div class="detail" v-if="branch"><MapPin :size="19"/><bdi>{{[branch.name,branch.city,branch.address].filter(Boolean).join(' · ')}}</bdi></div>
         <div class="detail" v-if="form.date"><CalendarDays :size="19"/>{{dateLabel(form.date,true)}}</div>
-        <div class="detail" :key="form.time" aria-live="polite"><Clock3 :size="19"/>{{form.time || t('اختَر وقتًا','Select a time')}} <span v-if="form.time"> · {{duration}} {{t('دقيقة','min')}}</span></div>
+        <div class="detail" :class="{chosen:form.time}" aria-live="polite"><Clock3 :size="19"/>{{form.time || t('اختَر وقتًا','Select a time')}} <span v-if="form.time"> · {{duration}} {{t('دقيقة','min')}}</span></div>
       <p v-if="form.hasErrors" role="alert">{{form.errors.expected?t('تغيّر الموعد. ارجع إلى مواعيدك.','Visit changed. Review your appointments.'):message(form.errors)}}</p>
       <button class="btn" :disabled="form.processing || unavailable || !form.time"><CalendarCheck :size="19"/>{{form.processing?t('جارٍ الحفظ…','Saving…'):visit?t('تأكيد التعديل','Confirm change'):t('تأكيد الحجز','Confirm appointment') }}</button>
 
@@ -162,6 +164,7 @@ aside h2{font-size:1.3rem}
 .who{display:flex;align-items:center;gap:16px;--symbol:64px;margin:20px 0;padding-block:22px;border-block:1px solid #ced8f6}
 .who h3{font-size:1.22rem}
 .detail{display:flex;align-items:center;gap:10px;margin-block:18px;flex-wrap:wrap}
+.detail.chosen{font-weight:600;font-variant-numeric:tabular-nums;color:var(--green)}
 .detail svg{flex-shrink:0;color:var(--green)}
 .detail bdi{flex:1}
 .address{display:flex;align-items:center;gap:8px;font-size:.94rem;margin-top:-14px;overflow-wrap:anywhere}
