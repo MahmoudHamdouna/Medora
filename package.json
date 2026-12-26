@@ -4,7 +4,8 @@
     "type": "module",
     "scripts": {
         "dev": "vite",
-        "build": "vite build"
+        "build": "vite build",
+        "test:browser": "node tests/browser/smoke.mjs"
     },
     "devDependencies": {
         "@headlessui/vue": "^1.7.23",
@@ -17,6 +18,7 @@
         "@vitejs/plugin-vue": "^6.1.1",
         "@vueuse/core": "^15.1.0",
         "laravel-vite-plugin": "^3.2.1",
+        "playwright-core": "^1.66.1",
         "tailwindcss": "^4.3.5",
         "typescript": "^7.0.2",
         "unplugin-auto-import": "^21.1.0",
