@@ -3,6 +3,9 @@
 namespace Tests\Feature;
 
 use App\Enums\Role;
+use App\Filament\Resources\ClinicResource\Pages\EditClinic;
+use App\Filament\Resources\ClinicResource\StaffRelationManager;
+use App\Filament\Resources\UserResource\Pages\CreateUser;
 use App\Models\Appointment;
 use App\Models\Doctor;
 use App\Models\Organization;
@@ -10,6 +13,7 @@ use App\Models\Patient;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase;
+use Livewire\Livewire;
 
 class ClinicDeskTest extends TestCase
 {
@@ -22,7 +26,7 @@ class ClinicDeskTest extends TestCase
         $this->travelTo(today()->setTime(8, 0));
     }
 
-    public function test_each_branch_enforces_its_own_staff_role_and_suspension(): void
+    public function test_platform_creates_staff_and_assigns_branch_specific_roles(): void
     {
         $org = Organization::create(['name' => 'Org']);
         $a = $org->clinics()->create(['name' => 'First']);
@@ -30,11 +34,15 @@ class ClinicDeskTest extends TestCase
         $this->post('/register', ['role' => 'staff'])->assertSessionHasErrors('role');
         $admin = User::factory()->create();
         $this->actingAs($admin)->get('/desk')->assertForbidden();
-        $staff = User::factory()->create(['role' => Role::STAFF]);
-        $a->memberships()->create(['user_id' => $staff->id, 'role' => 'manager']);
+        Livewire::test(CreateUser::class)->fillForm(['name' => 'Team member', 'email' => 'desk@example.test', 'role' => 'staff', 'gender' => 'female', 'password' => 'local-Test-789'])->call('create')->assertHasNoFormErrors();
+        $staff = User::where('email', 'desk@example.test')->sole();
+        $this->get('/admin/clinics/'.$a->id.'/edit')->assertOk();
+        Livewire::test(StaffRelationManager::class, ['ownerRecord' => $a, 'pageClass' => EditClinic::class])
+            ->callTableAction('create', data: ['user_id' => $staff->id, 'role' => 'manager', 'is_active' => true])->assertHasNoTableActionErrors();
         $b->memberships()->create(['user_id' => $staff->id, 'role' => 'reception']);
         $this->delete('/logout');
-        $this->post('/login', ['email' => $staff->email, 'password' => 'password'])->assertRedirect('/desk');
+        $this->post('/login', ['email' => $staff->email, 'password' => 'local-Test-789'])->assertRedirect('/desk');
+        $this->get('/admin')->assertForbidden();
         $this->get('/desk')->assertInertia(fn ($p) => $p->component('desk/index')->has('branches', 2)->where('manager', true));
         $this->get('/desk/'.$b->id)->assertInertia(fn ($p) => $p->where('manager', false)->has('team', 0)->has('events', 0));
         $this->put('/desk/'.$b->id.'/settings', ['name' => 'Tampered'])->assertForbidden();

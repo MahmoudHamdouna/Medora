@@ -51,6 +51,8 @@ class ClinicalRecordTest extends TestCase
         $this->put($url, $invalid)->assertSessionHasErrors('medicines.0.dose');
         $this->put($url, $data)->assertRedirect($url);
         $this->assertStringNotContainsString('Private note', DB::table('clinical_records')->value('content'));
+        $this->actingAs(User::factory()->create())->get('/admin/appointments/'.$visit->id.'/edit')->assertForbidden();
+        $this->assertFalse(\App\Filament\Resources\AppointmentResource::canDelete($visit));
         $this->actingAs($patient->user)->get('/records')->assertInertia(fn ($p) => $p->has('records', 0));
         $data['publish'] = true;
         $this->actingAs($doctor->user)->put($url, $data)->assertSessionHasErrors('revision');
