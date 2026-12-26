@@ -177,7 +177,28 @@ html.fi[dir=rtl] { font-size: 15px; }
 .dw-key, .dw-key dt { display: flex; align-items: center; gap: 8px; }
 .dw-key { justify-content: space-between; padding-block: 5px; }
 .dw-key i { width: 9px; height: 9px; border-radius: 3px; }
-.dw-key dd { font-weight: 650; color: var(--ink); }
+.dw-key dd { display:flex; align-items:baseline; gap:12px; font-weight:650; color:var(--ink); }
+.dw-key dd small { font-size:.86rem; color:var(--muted); font-weight:400; }
+.dw-overview :is(dd,time,.dw-total) { font-variant-numeric:tabular-nums; }
+.dw-intro-actions a { border-radius:24px; padding-inline:18px; }
+.dw-metrics > div { row-gap:8px; }
+.dw-row time b { display:inline-block; font-size:1.08rem; }
+.dw-row time small { white-space:nowrap; }
+.dw-row { transition:background var(--motion),color var(--motion); }
+.dw-row:is(:hover,:focus-visible) { background:var(--cream); color:var(--green); }
+.dw-row:is(:hover,:focus-visible) svg { color:var(--green); }
+.dw-overview a:focus-visible, .dw-tools :focus-visible { outline:3px solid var(--green); outline-offset:3px; }
+.dw-intro a:focus-visible { outline-color:var(--seafoam); }
+.fi-sidebar .fi-sidebar-item-btn:focus-visible { outline:2px solid var(--seafoam); outline-offset:2px; }
+.fi-ta-ctn .fi-ta-row:focus-within { background:var(--brand-surface); }
+.fi-ta-ctn .fi-ta-header-cell { font-weight:600; }
+.fi-ta-ctn .fi-ta-empty-state { padding-block:40px; }
+@media(max-width:640px) {
+    .dw-intro-actions a { padding-inline:12px; justify-content:center; flex:1 0 auto; }
+    .dw-metrics > div { gap:5px; }
+    .dw-between a,.dw-approval a,.dw-tools > * { min-height:44px; }
+    .fi-ta-ctn .fi-input { font-size:16px; }
+}
 .dw-scheduled { background: #3549df; }
 .dw-completed { background: #1a967e; }
 .dw-cancelled { background: #b5546b; }
@@ -233,7 +254,7 @@ html.fi[dir=rtl] { font-size: 15px; }
     .dw-metrics > div:nth-child(n+3) { border-top: 1px solid var(--line); }
     .dw-metrics dd, .dw-total strong { font-size: 2rem; }
     .dw-box, .dw-approval { padding: 17px; }
-    .dw-row { grid-template-columns: 60px minmax(0, 1fr) auto; gap: 8px; }
+    .dw-row { grid-template-columns: 75px minmax(0, 1fr) auto; gap: 8px; }
     .dw-credential-meta { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 640px) {

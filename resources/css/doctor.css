@@ -63,6 +63,11 @@
   padding-block: 13px;
   border-bottom: 1px solid var(--line);
 }
+.doctor-dashboard .summary dl div {position:relative}
+.doctor-dashboard .summary button {text-align:start;color:var(--brand-blue)}
+.doctor-dashboard .summary dl div:has([aria-pressed=true]) {border-color:var(--brand-blue)}
+.doctor-dashboard .summary button::after {content:"";position:absolute;inset:0}
+.doctor-dashboard .summary button:is(:hover,[aria-pressed=true]) {color:var(--green);text-decoration:underline;text-underline-offset:4px}
 .doctor-dashboard .summary dt { color: var(--muted); font-size: .93rem; }
 .doctor-dashboard .summary dd { font-size: 1.24rem; font-weight: 600; }
 

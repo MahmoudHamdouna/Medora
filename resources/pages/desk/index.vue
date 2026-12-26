@@ -228,10 +228,14 @@ watch([() => props.branch?.id, () => props.manager], () => {
           <label class="desk-search"><Search :size="18"/><input type="search" v-model="query" :placeholder="t('اسم المريض أو رقم الموعد','Patient name or visit number')" :aria-label="t('بحث في جدول الزيارات','Search visit schedule')"></label>
           <select v-model="doctor" :aria-label="t('الطبيب','Doctor')"><option :value="0">{{t('كل الأطباء','All doctors')}}</option><option v-for="[id,name] in doctorOptions" :key="id" :value="id">{{name}}</option></select>
           <select v-model="status" :aria-label="t('حالة الموعد','Visit status')"><option value="">{{t('كل الحالات','All statuses')}}</option><option v-for="(label,key) in stateLabels" :key="key" :value="key">{{label}}</option></select>
-          <button class="textlink" :disabled="refreshing" @click="refresh"><RefreshCw :size="16" :class="{refreshing}"/>{{refreshing?t('جارٍ التحديث…','Refreshing…'):t('تحديث','Refresh')}}</button>
+          <button class="textlink" :disabled="refreshing" :aria-busy="refreshing" @click="refresh"><RefreshCw :size="16" :class="{refreshing}"/>{{refreshing?t('جارٍ التحديث…','Refreshing…'):t('تحديث','Refresh')}}</button>
         </div>
 
-        <div v-if="!filtered.length" class="desk-empty">
+        <div v-if="filtered.length && (query || doctor || status)" class="schedule-result">
+          <span role="status">{{t('عدد المواعيد المطابقة','Matching visits')}} · {{filtered.length}}</span>
+          <button class="textlink" @click="query='';doctor=0;status=''">{{t('مسح التصفية','Clear filters')}}</button>
+        </div>
+        <div v-if="!filtered.length" class="desk-empty" role="status">
           <CalendarDays :size="28"/>
           <p>{{query || doctor || status?t('لا توجد مواعيد تطابق البحث.','No matching appointments.'):t('لا توجد مواعيد لهذا اليوم.','No appointments for this date.')}}</p>
           <button v-if="query || doctor || status" class="textlink" @click="query='';doctor=0;status=''">{{t('مسح التصفية','Clear filters')}}</button>
@@ -280,7 +284,7 @@ watch([() => props.branch?.id, () => props.manager], () => {
 
       <section v-else-if="manager" class="desk-section">
         <h2>{{t('آخر 30 إجراء في لوحة الفرع','Last 30 branch desk actions')}}</h2>
-        <p v-if="!events.length">{{t('لا توجد إجراءات مسجلة.','No activity yet.')}}</p>
+        <p v-if="!events.length" class="desk-empty">{{t('لا توجد إجراءات مسجلة.','No activity yet.')}}</p>
         <article class="desk-member" v-for="event in events" :key="event.id">
           <div><strong><bdi>{{event.name || '—'}}</bdi></strong><small dir="ltr">{{event.created_at}}</small></div>
           <span>{{eventNames[event.action] || event.action}}</span>

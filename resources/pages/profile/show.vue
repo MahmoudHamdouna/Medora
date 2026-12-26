@@ -42,9 +42,12 @@ const form = useForm({
       </section>
       <p role="alert" v-if="form.hasErrors">{{ message(form.errors) }}</p>
       <p role="status" v-if="form.recentlySuccessful">{{t('تم حفظ التغييرات.','Changes saved.')}}</p>
-      <button class="btn" :disabled="form.processing">{{t('حفظ التغييرات','Save changes')}}</button>
+      <div class="save-profile">
+        <button class="btn" :disabled="form.processing">{{form.processing?t('جارٍ الحفظ…','Saving…'):t('حفظ التغييرات','Save changes')}}</button>
+        <button v-if="form.isDirty" type="button" class="textlink" :disabled="form.processing" @click="form.reset();form.clearErrors()">{{t('تراجع عن التغييرات','Discard changes')}}</button>
+      </div>
     </form>
-    <section class="preferences" v-if="user.role==='patient'">
+    <section class="preferences">
       <h2>{{t('تفضيلات العرض','Display preferences')}}</h2>
       <div><span>{{t('اللغة','Language')}}</span><button class="textlink" @click="arabic=!arabic">{{t('English','العربية')}}</button></div>
       <div><span>{{t('الحركة','Motion')}}</span><button class="textlink" @click="toggleMotion">{{paused?t('تشغيل الحركة','Enable motion'):t('إيقاف الحركة','Pause motion')}}</button></div>

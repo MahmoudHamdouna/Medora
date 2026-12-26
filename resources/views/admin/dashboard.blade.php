@@ -65,7 +65,15 @@
                 </div>
                 <dl>
                     @foreach (['scheduled', 'completed', 'cancelled'] as $status)
-                        <div class="dw-key"><dt><i class="dw-{{ $status }}"></i>{{ __('admin.'.$status) }}</dt><dd>{{ $counts[$status] ?? 0 }}</dd></div>
+                        <div class="dw-key">
+                            <dt><i class="dw-{{ $status }}"></i>{{ __('admin.'.$status) }}</dt>
+                            <dd>
+                                @if ($total)
+                                    <small dir="ltr">{{ round(100 * ($counts[$status] ?? 0) / $total, 1) }}%</small>
+                                @endif
+                                {{ $counts[$status] ?? 0 }}
+                            </dd>
+                        </div>
                     @endforeach
                 </dl>
             </section>

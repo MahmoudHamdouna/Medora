@@ -46,7 +46,7 @@ onUnmounted(()=>clearTimeout(timer))
     </section>
     <div class="panes">
       <section>
-        <h2><FileText/>{{t('آخر تقرير زيارة','Latest visit report')}}</h2>
+        <h2><FileText aria-hidden="true"/>{{t('آخر تقرير زيارة','Latest visit report')}}</h2>
         <template v-if="lastReport">
           <h3><bdi>{{lastReport.doctor}}</bdi></h3>
           <p>{{date(lastReport.date)}}</p>
@@ -60,7 +60,7 @@ onUnmounted(()=>clearTimeout(timer))
         <p v-if="!updates.length">{{t('لا توجد إشعارات بعد.','No notifications yet.')}}</p>
         <article v-for="item in updates" :key="item.id" :class="{unread:!item.read_at}">
           <span>{{labels[item.event]}} · <bdi>{{item.counterpart}}</bdi></span>
-          <time>{{date(item.starts_at)}}</time>
+          <time :datetime="item.starts_at">{{date(item.starts_at)}}</time>
         </article>
         <router-link class="textlink" href="/notifications">{{t('كل الإشعارات','All notifications')}}<ArrowRight class="arrow" :size="18"/></router-link>
       </section>
@@ -87,6 +87,8 @@ onUnmounted(()=>clearTimeout(timer))
 .panes article:first-of-type {padding-top:0}
 .unread span {font-weight:600;color:var(--green)}
 time {font-size:.91rem;color:var(--muted)}
+.panes .record-link:hover{color:var(--green);text-decoration:underline;text-underline-offset:4px}
+.panes .unread span::before{content:"";display:inline-block;width:7px;height:7px;background:var(--green);border-radius:50%;margin-inline-end:8px}
 .record-link {display:block;border-top:1px solid var(--line);padding-top:18px;margin-top:22px}
 .panes .textlink {margin-top:22px}
 @media(max-width:740px){
