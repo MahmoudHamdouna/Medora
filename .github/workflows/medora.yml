@@ -1,0 +1,107 @@
+name: Medora
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+    branches: [develop, main]
+  workflow_dispatch:
+    inputs:
+      release:
+        description: "Type DEPLOY to publish the selected main revision"
+        type: string
+        required: true
+        default: "CHECK"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ":memory:"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.4'
+          extensions: intl, zip, mbstring, pdo_sqlite
+          coverage: none
+          tools: composer:v2
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install locked dependencies and compile assets
+        run: |
+          cp .env.example .env
+          composer validate --no-check-publish --strict
+          composer install --prefer-dist --no-interaction --no-progress
+          composer audit --locked
+          php artisan key:generate
+          npm ci --no-audit --no-fund
+          npm audit --audit-level=high
+          npm run build
+      - name: Run Laravel tests in memory
+        run: php vendor/bin/phpunit
+      - name: Check browser sign-in and responsive layouts
+        run: npm run test:browser
+      - name: Test the release image with a disposable PostgreSQL database
+        env:
+          COMPOSE_FILE: deploy/compose.test.yml
+          TEST_REVISION: ${{ github.sha }}
+        run: |
+          TEST_KEY_BASE64="$(openssl rand -base64 32)"
+          export TEST_KEY_BASE64
+          trap 'docker compose down -v' EXIT
+          docker compose up --build --wait --wait-timeout 120
+          base="http://$(docker compose port app 8080)"
+          curl -fsS "$base/up" | jq -e --arg sha "$TEST_REVISION" '.status == "ok" and .revision == $sha'
+          curl -fsS -H 'X-Forwarded-Proto: https' "$base/" -o /tmp/medora.html
+          grep -q '/build/assets/' /tmp/medora.html
+          curl -fsS "$base/admin/login" -o /dev/null
+
+          docker compose exec -T app test ! -e /var/www/html/.env
+          test "$(docker compose exec -T db psql -U medora -Atc 'select count(*) from users')" = 0
+
+  production:
+    needs: check
+    if: >-
+      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+      inputs.release == 'DEPLOY' && vars.PRODUCTION_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    concurrency:
+      group: publish-production
+      cancel-in-progress: false
+    steps:
+      - name: Require the tested commit to still be the head of main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          test "$latest" = "$GITHUB_SHA"
+      - name: Request the tested revision and verify the published site
+        env:
+          DEPLOY_HOOK: ${{ secrets.PRODUCTION_RENDER_HOOK }}
+          SITE: ${{ vars.PRODUCTION_URL }}
+        run: |
+          [[ "$DEPLOY_HOOK" == https://api.render.com/deploy/*\?key=* ]]
+          [[ "$SITE" =~ ^https://[a-zA-Z0-9.-]+$ ]]
+          curl --fail --silent --max-time 30 -X POST "${DEPLOY_HOOK}&ref=${GITHUB_SHA}" -o /dev/null
+          for _ in {1..75}; do
+            if curl -fsS --max-time 10 "$SITE/up" | jq -e --arg sha "$GITHUB_SHA" '.status == "ok" and .revision == $sha' >/dev/null; then
+              curl -fsS --max-time 30 "$SITE/" -o /dev/null
+              echo "Verified $GITHUB_SHA on $SITE"
+              exit 0
+            fi
+            sleep 12
+          done
+          echo "::error::The service did not confirm the requested revision."
+          exit 1
