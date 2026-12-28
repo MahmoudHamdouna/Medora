@@ -7,7 +7,7 @@ import '../css/workspace.css'
 import { t, studioPages, patientScreen, doctorScreen, deskScreen, accountScreen, carePages } from '../utils/site'
 const page=usePage()
 const workspace=computed(()=>patientScreen.value||doctorScreen.value||deskScreen.value||accountScreen.value||carePages.includes(page.component))
-const standalone=computed(()=>page.component==='auth/account')
+const standalone=computed(()=>page.component.startsWith('auth/'))
 function focusMain() {
   const main = document.querySelector('main')
   if (!main) return
@@ -18,6 +18,7 @@ watchEffect(()=>{
   const path=page.url.split(/[?#]/)[0]
   const title:Record<string,string>={
     '/':t('احجز موعدًا طبيًا','Find a doctor and book a visit'),'/dashboard':t('لوحتي','Dashboard'),'/login':t('تسجيل الدخول','Sign in'),'/register':t('إنشاء حساب','Create account'),
+    '/verify-email':t('تأكيد البريد','Verify email'),'/forgot-password':t('استعادة الحساب','Account recovery'),'/reset-password':t('كلمة مرور جديدة','New password'),
     '/appointments/new':t('حجز موعد','Book appointment'),'/appointments':t('المواعيد','Appointments'),
     '/doctors':t('دليل الأطباء','Doctors'),'/profile':t('ملفي الشخصي','My profile'),'/records':t('ملفي الطبي','Health record'),
     '/notifications':t('الإشعارات','Notifications'),'/verification':t('اعتماد الطبيب','Verification')

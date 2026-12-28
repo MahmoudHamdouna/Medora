@@ -19,7 +19,7 @@ export const accountScreen = computed(() => usePage().component === 'profile/sho
 const doctorPages = ['appointments/doctor', 'records/visit', 'verification/index', 'profile/show', 'notifications/index']
 export const doctorScreen = computed(() => visitor.value?.role === 'doctor' && doctorPages.includes(usePage().component))
 export const deskScreen = computed(() => usePage().component.startsWith('desk/'))
-export const studioPages = ['marketing/index','auth/account','error',...carePages]
+export const studioPages = ['marketing/index','auth/account','auth/security','error',...carePages]
 
 export const visitor = computed(() => usePage().props.auth?.user)
 export function findDoctor(query = '') {

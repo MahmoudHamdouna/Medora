@@ -2,6 +2,8 @@
 
 Medora is a bilingual healthcare platform for patients, doctors, clinic teams and administrators. The application brings appointment booking, clinic scheduling and visit follow-up into one place.
 
+See the [account email setup guide](docs/account-mail-ar.md) before opening registration. Patients verify their email before booking. Doctors verify it before uploading credentials. Staff choose their password through an emailed invitation.
+
 ## Booking and availability
 
 Medora currently includes the bilingual public pages, account access, profiles, doctor verification submissions, the directory and appointment scheduling. Registration is open to patients and doctors. Doctors awaiting approval land on verification. Approved doctors land on their schedule. Patients land on their dashboard after sign-in unless they started a directory search. Staff land on the clinic desk. Administrators land on the Filament panel at `/admin`.

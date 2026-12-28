@@ -37,7 +37,13 @@ class RegisteredUserController extends Controller
         });
 
         auth()->login($user);
+        $sent = app(\App\Services\AccountMail::class)->sendCode($user);
+        $request->session()->flash('account_status', $sent ? 'sent' : 'unavailable');
 
-        return $data['role'] === 'doctor' ? to_route('verification.show') : to_route('doctors.index', $request->filled('q') ? ['q' => $request->string('q')->limit(160, '')->toString()] : []);
+        if ($data['role'] === 'patient' && $request->filled('q')) {
+            return to_route('doctors.index', ['q' => $request->string('q')->limit(160, '')->toString()]);
+        }
+
+        return to_route('verification.notice');
     }
 }

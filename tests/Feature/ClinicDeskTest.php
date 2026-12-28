@@ -34,13 +34,19 @@ class ClinicDeskTest extends TestCase
         $this->post('/register', ['role' => 'staff'])->assertSessionHasErrors('role');
         $admin = User::factory()->create();
         $this->actingAs($admin)->get('/desk')->assertForbidden();
-        Livewire::test(CreateUser::class)->fillForm(['name' => 'Team member', 'email' => 'desk@example.test', 'role' => 'staff', 'gender' => 'female', 'password' => 'local-Test-789'])->call('create')->assertHasNoFormErrors();
+        Livewire::test(CreateUser::class)->fillForm(['name' => 'Team member', 'email' => 'desk@example.test', 'role' => 'staff', 'gender' => 'female'])->call('create')->assertHasNoFormErrors();
         $staff = User::where('email', 'desk@example.test')->sole();
         $this->get('/admin/clinics/'.$a->id.'/edit')->assertOk();
         Livewire::test(StaffRelationManager::class, ['ownerRecord' => $a, 'pageClass' => EditClinic::class])
             ->callTableAction('create', data: ['user_id' => $staff->id, 'role' => 'manager', 'is_active' => true])->assertHasNoTableActionErrors();
         $b->memberships()->create(['user_id' => $staff->id, 'role' => 'reception']);
         $this->delete('/logout');
+        $this->post('/login', ['email' => $staff->email, 'password' => 'local-Test-789'])->assertSessionHasErrors('email');
+        $this->post('/reset-password', [
+            'email' => $staff->email,
+            'token' => \Illuminate\Support\Facades\Password::createToken($staff),
+            'password' => 'local-Test-789', 'password_confirmation' => 'local-Test-789',
+        ])->assertRedirect('/login');
         $this->post('/login', ['email' => $staff->email, 'password' => 'local-Test-789'])->assertRedirect('/desk');
         $this->get('/admin')->assertForbidden();
         $this->get('/desk')->assertInertia(fn ($p) => $p->component('desk/index')->has('branches', 2)->where('manager', true));
@@ -57,7 +63,7 @@ class ClinicDeskTest extends TestCase
         $this->assertSame('reception', $member->role);
         $this->actingAs($reception)->post($url, ['email' => $staff->email])->assertForbidden();
         $this->get('/desk/'.$b->id)->assertNotFound();
-        $this->actingAs($staff)->patch($url.'/'.$member->id)->assertRedirect();
+        $this->actingAs($staff->refresh())->patch($url.'/'.$member->id)->assertRedirect();
         $this->post($url, ['email' => $reception->email])->assertSessionHasErrors('email');
         $this->actingAs($reception)->get('/desk/'.$a->id)->assertNotFound();
         $this->get('/desk')->assertInertia(fn ($p) => $p->where('branch', null));

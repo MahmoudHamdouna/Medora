@@ -178,7 +178,7 @@ class DeskController extends Controller
                 }
                 $visit->update(['starts_at' => $time]);
             } else {
-                $patient = User::where('role', Role::PATIENT)->where('email', $data['email'])->first(['id'])?->patient()->first(['id']);
+                $patient = User::where('role', Role::PATIENT)->whereNotNull('email_verified_at')->where('email', $data['email'])->first(['id'])?->patient()->first(['id']);
                 if (! $patient) {
                     throw ValidationException::withMessages(['email' => 'unknown']);
                 }
