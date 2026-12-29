@@ -11,7 +11,7 @@
     }
     #page-loader .loading-signature {
         display:flex; align-items:center; gap:.23em; letter-spacing:-.055em;
-        font:700 clamp(34px,6vw,54px)/1 Europa,Arial,sans-serif;
+        font:625 clamp(34px,6vw,54px)/1 "Figtree Variable",Arial,sans-serif;
     }
     #page-loader img {width:1.25em;height:1.25em}
     #page-loader svg {width:min(54vw,220px);overflow:visible;color:#3648db}

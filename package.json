@@ -8,6 +8,7 @@
         "test:browser": "node tests/browser/smoke.mjs"
     },
     "devDependencies": {
+        "@fontsource-variable/figtree": "6.0.0",
         "@headlessui/vue": "^1.7.23",
         "@iconify-json/fa6-solid": "^1.2.4",
         "@iconify-json/heroicons": "^1.2.3",

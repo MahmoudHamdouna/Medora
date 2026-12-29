@@ -183,7 +183,7 @@ function submit(resend = false) {
 .security .address {display:flex;align-items:center;flex-wrap:wrap;column-gap:16px;margin-top:6px}
 .security .address bdi {color:var(--ink);font-weight:600;overflow-wrap:anywhere;min-width:0}
 .security .address a {font-size:.93rem;padding-block:6px}
-.security .fields .code {font:600 2rem/1.4 Europa,Arial,sans-serif;letter-spacing:.42em;text-indent:.42em;text-align:center;font-variant-numeric:tabular-nums;background:#f6f8ff}
+.security .fields .code {font:600 2rem/1.4 var(--font-latin);letter-spacing:.42em;text-indent:.42em;text-align:center;font-variant-numeric:tabular-nums;background:#f6f8ff}
 .security .fields .code:focus {background:#fff}
 .security .fields input[aria-invalid=true] {border-color:#b33348}
 .security [role=alert] {color:#a11e3c}

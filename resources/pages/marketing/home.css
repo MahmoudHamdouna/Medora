@@ -77,7 +77,7 @@
   gap: 13px; padding-block: 18px; font-weight: 550; font-size: 1.1rem; list-style: none;
 }
 .home summary::-webkit-details-marker { display: none; }
-.home .stage button span { font: 650 15px Europa, sans-serif; color: var(--green); }
+.home .stage button span { font: 650 15px var(--font-latin); color: var(--green); }
 .home .stage svg, .home summary svg { margin-inline-start: auto; flex: none; transition: rotate .3s; }
 .home :is(.stage [aria-expanded=true], summary:hover, .stage button:hover, details[open] summary) { color: var(--green); }
 .home :is(.stage [aria-expanded=true], details[open] summary) svg { rotate: 45deg; }

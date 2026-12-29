@@ -1,4 +1,4 @@
-@import "../fonts/stylesheet.css";
+@import "@fontsource-variable/figtree";
 @import "@fontsource-variable/alexandria";
 @import "./foundation.css";
 
@@ -71,7 +71,7 @@ html.fi[dir=rtl] { font-size: 15px; }
     align-items: center;
     gap: 7px;
     color: var(--ink);
-    font: 700 27px/1 Europa, sans-serif;
+    font: 625 27px/1 var(--font-latin);
     letter-spacing: -1.25px;
 }
 .dw-brand svg { width: 35px; color: var(--green); flex: none; }
@@ -144,7 +144,7 @@ html.fi[dir=rtl] { font-size: 15px; }
 .dw-metrics > div + div { border-inline-start: 1px solid var(--line); }
 .dw-metrics svg { grid-area: 1 / 2 / 3 / 3; color: var(--green); width: 27px; height: 27px; stroke-width: 1.45; }
 .dw-metrics dt, .dw-total, .dw-key { color: var(--muted); font-size: .93rem; }
-.dw-metrics dd, .dw-total strong { font: 700 2.4rem/1 Europa, sans-serif; color: var(--ink); }
+.dw-metrics dd, .dw-total strong { font: 700 2.4rem/1 var(--font-latin); color: var(--ink); }
 .dw-columns {
     display: grid;
     grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);

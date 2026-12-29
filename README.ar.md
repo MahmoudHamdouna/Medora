@@ -76,6 +76,6 @@ php artisan serve
 
 تبني [GitHub Actions](.github/workflows/medora.yml) الواجهة وتشغّل الاختبارات وتفحص حاوية Docker مع قاعدة PostgreSQL مؤقتة. يتحدّث موقع الاختبار بعد نجاح فحوصات `develop`، ويُنشر الموقع العام يدويًا من `main`. تعرض [صفحة الحالة](https://medora-care.onrender.com/up) معرّف الإصدار المنشور.
 
-[دليل النشر](deploy/README.md) · [فحوصات المتصفح](tests/browser/smoke.mjs) · [اختبارات التطبيق](tests/Feature) · [محمود حمدونة](https://github.com/MahmoudHamdouna)
+[دليل النشر](deploy/README.md) · [مصادر الصور والخطوط](docs/visual-assets.md) · [فحوصات المتصفح](tests/browser/smoke.mjs) · [اختبارات التطبيق](tests/Feature) · [محمود حمدونة](https://github.com/MahmoudHamdouna)
 
 </div>

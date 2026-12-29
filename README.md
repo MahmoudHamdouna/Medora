@@ -77,4 +77,4 @@ Open [local sign-in](http://127.0.0.1:8000/login). The local seeder creates 45 f
 
 [GitHub Actions](.github/workflows/medora.yml) builds the frontend, runs the test suites and starts the Docker image against a temporary PostgreSQL database. Staging follows successful checks on `develop`. Publishing the portfolio site from `main` requires a manual deployment. The [health endpoint](https://medora-care.onrender.com/up) reports the deployed revision.
 
-[Deployment guide (Arabic)](deploy/README.md) · [Browser checks](tests/browser/smoke.mjs) · [Feature tests](tests/Feature) · [Mahmoud Hamdouna](https://github.com/MahmoudHamdouna)
+[Deployment guide (Arabic)](deploy/README.md) · [Visual assets](docs/visual-assets.md) · [Browser checks](tests/browser/smoke.mjs) · [Feature tests](tests/Feature) · [Mahmoud Hamdouna](https://github.com/MahmoudHamdouna)

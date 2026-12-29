@@ -46,8 +46,8 @@ module.exports = {
 				},
 			},
 			fontFamily: {
-				sans: ['Europa', ...defaultTheme.fontFamily.sans],
-				display: ['Optima', ...defaultTheme.fontFamily.sans],
+				sans: ['Figtree Variable', ...defaultTheme.fontFamily.sans],
+				display: ['Figtree Variable', ...defaultTheme.fontFamily.sans],
 			},
 		},
 	},

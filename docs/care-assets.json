@@ -1,0 +1,92 @@
+[
+  {
+    "asset": "public/care/anesthesiologist.webp",
+    "sourceSha256": "b8f841644b3c8dedfd1ba28d132fe694cc6ded2ee7af5ea55832ba6b824027cf",
+    "webpSha256": "21190ecf2782e9e46090f568fce172a4296a1a691e927a3fce323f67c29a7b85",
+    "width": 360
+  },
+  {
+    "asset": "public/care/cardiologist.webp",
+    "sourceSha256": "447ed62a4660def3a2c2b03bf3fc7d27783765c65ad2e61d40b4586b13d35c60",
+    "webpSha256": "a1eb69664997035dca79256e99e8e5fb824a69fef5f9447db651d018efd46c4c",
+    "width": 360
+  },
+  {
+    "asset": "public/care/care.webp",
+    "sourceSha256": "000c1a576705906a5da3e0c3d86088102364e4555b9b7e2b9dfcaeaa1f0640c9",
+    "webpSha256": "de9d88cd891dab53fe53bb6c60bc563f24216ef62995f5d18dde27b593a42f6b",
+    "width": 1254
+  },
+  {
+    "asset": "public/care/dermatologist.webp",
+    "sourceSha256": "844cb193db6e7f997eab1df25c0f5f000d0243f279534d216725c12727f2fbbe",
+    "webpSha256": "f9aa2e1fc2b1b41b4569249818f010331f8f1ab837bdd2d74626d82a3297c0a7",
+    "width": 360
+  },
+  {
+    "asset": "public/care/gynecologist.webp",
+    "sourceSha256": "c16cbbe8b809875c46e86f9ee13d663225bb1655a528771a11845d2bb97d9cc1",
+    "webpSha256": "e6b005783d1090264220679d68212066fc79b056116a1b232d75c0622195d894",
+    "width": 360
+  },
+  {
+    "asset": "public/care/neurologist.webp",
+    "sourceSha256": "7843a0d4e6e567bc9198a1a63b4e218d062e5a666a1ff1fb6d048637ffc40001",
+    "webpSha256": "c2b9ca3f28aa4fc5f3aa4c94a50f5e70aee15bdcd109ab02c73bd7d91108387c",
+    "width": 360
+  },
+  {
+    "asset": "public/care/oncologist.webp",
+    "sourceSha256": "432cb985f781c5d5e554de5cf3197582bee23778957cf991575b9547c5e36f48",
+    "webpSha256": "8514a88e19a510cbfa58f682e76a0542e55d3ce7854d18e1dc778d5d5892424b",
+    "width": 360
+  },
+  {
+    "asset": "public/care/ophthalmologist.webp",
+    "sourceSha256": "9183351580386b555a20b592c4905795a6122440afb8b8b328e93c44d8676172",
+    "webpSha256": "2e7e5b9fbb79936a7a2e0aefce88a6cf2f116934b3deaf16dc296790a177d66e",
+    "width": 360
+  },
+  {
+    "asset": "public/care/orthopedic.webp",
+    "sourceSha256": "6c1ede5f258fa80998d580744fcbf92516accb3e2a2b39cb7696fb18f5d0201a",
+    "webpSha256": "415eb8ba8174a39e779ae073a56faa1832962f5c443fcbaa09098889ec924c3b",
+    "width": 360
+  },
+  {
+    "asset": "public/care/pediatrician.webp",
+    "sourceSha256": "289542d707b750be81607ac362be7c4fb75ec7de466fc7327756e2c8867da343",
+    "webpSha256": "d4b21fe4c0251820f19fcc7d25b0d2c73d2b372d68dd79cbde4b6b961d9d6d64",
+    "width": 360
+  },
+  {
+    "asset": "public/care/psychiatrist.webp",
+    "sourceSha256": "ca5342faf3f7e51c0d44bfa7a0b3f2147724f26cbee32d9bad6b942880dfaf8e",
+    "webpSha256": "16194a6976fc318984b98811e704caa66c37da39ab0ac973d05212977597a1a8",
+    "width": 360
+  },
+  {
+    "asset": "public/care/story0.webp",
+    "sourceSha256": "1aa138ee8b0d7e84f5616910fd09e3c1972c6a61238ff13cd3e725850eb37520",
+    "webpSha256": "a3a48e4b074e8ce4ebd6ad647379189d3c499561ae6545aea9d8335f6172d287",
+    "width": 619
+  },
+  {
+    "asset": "public/care/story1.webp",
+    "sourceSha256": "d9ecde9f70d45ff8c3fd68e140d3ae8351517b344bae9c2ad84669c11ca57f8e",
+    "webpSha256": "eb15c869e1550055ef6f2ac3a37f0215218aad84bc85e83a6a0d35af79b977f0",
+    "width": 619
+  },
+  {
+    "asset": "public/care/story2.webp",
+    "sourceSha256": "31c515cf9c5533615c3d5d53fb536f977e289e3c4679fb95a88386540a70217d",
+    "webpSha256": "86e47effdf0c98dcccbc5edeaf15587554e2b648b789a2ba0c5b65778ec71551",
+    "width": 619
+  },
+  {
+    "asset": "public/care/story3.webp",
+    "sourceSha256": "54cd3470b15a70e47462c14180f8eb1923baf909a4b4aff5e61b93c8c6b83b54",
+    "webpSha256": "0f6f1107036815bbe217d6387de84d5df43712f193d33b6c441c1af6f2801536",
+    "width": 619
+  }
+]

@@ -21,6 +21,8 @@ public/**
 !public/.htaccess
 !public/care/
 !public/care/**
+!public/licenses/
+!public/licenses/*.txt
 !public/favicon/
 !public/favicon/**
 
