@@ -40,7 +40,7 @@ function cancel(){
 const date=(v:Visit)=>new Date(v.starts_at).toLocaleDateString(t('ar-PS-u-nu-latn','en-GB'),{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Jerusalem'})
 const clock=(value:string)=>new Date(value).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jerusalem'})
 const place=(v:Visit)=>v.clinic?[v.clinic.name,v.clinic.city,v.clinic.address].filter(Boolean).join(' · '):t('حجز مباشر','Direct booking')
-const success=computed(()=>({booked:t('تم تأكيد حجزك.','Booking confirmed.'),rescheduled:t('تم تعديل موعدك.','Appointment rescheduled.'),cancelled:t('تم إلغاء الموعد.','Appointment cancelled.')} as Record<string,string>)[page.props.flash?.success])
+const success=computed(()=>({booked:page.props.portfolio?t('تم حفظ الموعد في Medora.','Appointment saved in Medora.'):t('تم تأكيد حجزك.','Booking confirmed.'),rescheduled:t('تم تعديل موعدك.','Appointment rescheduled.'),cancelled:t('تم إلغاء الموعد.','Appointment cancelled.')} as Record<string,string>)[page.props.flash?.success])
 </script>
 <template>
   <main class="wrap workspace visits">

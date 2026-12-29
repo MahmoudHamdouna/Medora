@@ -7,8 +7,8 @@
 
 			<title>Medora</title>
             @if (config('app.portfolio'))
-                <meta property="og:title" content="Medora · Healthcare platform demo">
-                <meta property="og:description" content="Explore a bilingual platform for booking visits and managing clinics with fictional healthcare data.">
+                <meta property="og:title" content="{{ $locale === 'ar' ? 'Medora · الأطباء والمواعيد' : 'Medora · Doctors and appointments' }}">
+                <meta property="og:description" content="{{ $locale === 'ar' ? 'تصفّح التخصصات الطبية ومواعيد العيادات، وتابع حجوزاتك في مكان واحد.' : 'Explore medical specialties, view clinic schedules and manage your appointments in one place.' }}">
                 <meta property="og:image" content="{{ asset('care/care.webp') }}">
                 <meta name="robots" content="noindex, nofollow">
             @endif

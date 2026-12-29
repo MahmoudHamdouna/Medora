@@ -33,7 +33,7 @@ class PortfolioSeeder extends Seeder
                 'gender' => 'male', 'password' => Str::random(60),
             ]);
 
-            $org = Organization::create(['name' => 'Medora Demo']);
+            $org = Organization::create(['name' => 'Medora']);
             $clinics = [
                 $org->clinics()->create(['name' => 'عيادات الندى', 'city' => 'غزة']),
                 $org->clinics()->create(['name' => 'عيادات بلسم', 'city' => 'رام الله']),
@@ -52,13 +52,12 @@ class PortfolioSeeder extends Seeder
                 ['سليم فارس', 'anesthesiologist', 'التخدير والعناية المركزة'],
             ];
 
-            foreach ($profiles as $i => [$name, $speciality, $field]) {
+            foreach ($profiles as $i => [$name, $speciality, $qualification]) {
                 $user = User::create([
                     'name' => $name, 'role' => Role::DOCTOR, 'gender' => $i % 2 ? 'male' : 'female',
                     'email' => $speciality.'@demo.medora.test', 'password' => Str::random(60),
                 ]);
                 $user->forceFill(['email_verified_at' => now()])->save();
-                $qualification = $field.' · ملف تجريبي / Demo profile';
                 $doctor = $user->doctor()->create(compact('speciality', 'qualification'));
                 $doctor->applications()->create(compact('name', 'speciality', 'qualification') + [
                     'legacy' => true, 'status' => 'approved',

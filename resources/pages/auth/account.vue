@@ -54,10 +54,9 @@ function submit(){
       <div class="content">
         <h1 id="account-title" tabindex="-1" ref="heading">{{title}}</h1>
         <p v-if="register && !$page.props.registrationReady" role="alert">{{t('التسجيل متوقف مؤقتًا لحين تفعيل البريد الإلكتروني.','Registration is paused until email verification is available.')}}</p>
-        <p v-else-if="register && $page.props.portfolio && !professional">{{t('استخدم بريدك لتفعيل الحساب واسمًا مستعارًا للتجربة. تُحفظ بيانات الحساب والحجوزات.','Use your email to activate your account and a fictional name to explore. Accounts and bookings are saved.')}}</p>
         <p v-else-if="doctor">{{professional?t('أضف مؤهلاتك ثم أكّد بريدك قبل رفع مستنداتك.','Add your qualifications, then verify your email before uploading documents.'):t('ابدأ ببيانات حسابك، ثم أضف معلوماتك المهنية.','Start with your account, then add professional details.')}}</p>
         <p v-else-if="query">{{t('تابع البحث عن','Continue your search for')}} <bdi>«{{specialty(query)}}»</bdi> {{register?t('بعد إنشاء الحساب.','after registration.'):t('بعد تسجيل الدخول.','after signing in.')}}</p>
-        <p v-else>{{register?t('اختر نوع الحساب وأدخل بياناتك.','Choose your account type and enter your details.'):t('أهلًا بعودتك، سجّل الدخول للمتابعة.','Welcome back. Sign in to continue.')}}</p>
+        <p v-else>{{register?t('اختر نوع حسابك. سنرسل رمز التفعيل إلى بريدك الإلكتروني.','Choose your account type. We’ll email you a verification code.'):t('أهلًا بعودتك، سجّل الدخول للمتابعة.','Welcome back. Sign in to continue.')}}</p>
         <ol v-if="doctor" class="steps" :aria-label="t('خطوات التسجيل','Registration steps')">
           <li v-for="(label,i) in [t('الحساب','Account'),t('المهنة','Profession'),t('المستندات','Documents')]" :key="i" :aria-current="i===Number(professional)?'step':undefined" :class="{done:professional&&i===0}">
             <span>{{i+1}}</span>{{label}}

@@ -36,8 +36,35 @@ class PortfolioTest extends TestCase
         $this->assertFalse($owner->hasVerifiedEmail());
         $doctors = Doctor::forDirectory()->get();
         $this->assertCount(10, $doctors);
+        $this->assertDatabaseHas('organizations', ['name' => 'Medora']);
+        $this->assertDatabaseMissing('doctors', ['qualification' => 'أمراض القلب والأوعية الدموية · ملف تجريبي / Demo profile']);
+        $this->withoutVite()->get('/')->assertOk()->assertDontSee('platform demo')->assertDontSee('fictional healthcare data');
         $this->assertCount(10, DoctorSchedule::earliestForDirectory($doctors, today()->addDay()));
         $this->withoutVite()->get('/register')->assertInertia(fn ($page) => $page->where('portfolio', true));
+    }
+
+    public function test_existing_directory_copy_is_updated_only_for_matching_seed_profiles(): void
+    {
+        config(['app.portfolio' => true, 'app.portfolio_admin' => 'owner@example.test']);
+        $this->seed(PortfolioSeeder::class);
+        $doctor = Doctor::firstOrFail();
+        $field = $doctor->qualification;
+        $old = $field.' · ملف تجريبي / Demo profile';
+        $doctor->update(['qualification' => $old]);
+        $doctor->applications()->update(['qualification' => $old]);
+        $other = Doctor::where('id', '!=', $doctor->id)->firstOrFail();
+        $other->update(['qualification' => $old]);
+        \App\Models\Organization::query()->update(['name' => 'Medora Demo']);
+        $migration = require database_path('migrations/2026_12_29_000000_clean_portfolio_directory_labels.php');
+        config(['app.portfolio' => false]);
+        $migration->up();
+        $this->assertSame($old, $doctor->fresh()->qualification);
+        config(['app.portfolio' => true]);
+        $migration->up();
+        $this->assertSame($field, $doctor->fresh()->qualification);
+        $this->assertSame($field, $doctor->applications()->sole()->qualification);
+        $this->assertSame($old, $other->fresh()->qualification);
+        $this->assertDatabaseHas('organizations', ['name' => 'Medora']);
     }
 
     public function test_registration_waits_for_portfolio_email_setup(): void

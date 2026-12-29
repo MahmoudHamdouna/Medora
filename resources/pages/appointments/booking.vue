@@ -144,8 +144,9 @@ function submit(){
         <div class="detail" v-if="branch"><MapPin :size="19"/><bdi>{{[branch.name,branch.city,branch.address].filter(Boolean).join(' · ')}}</bdi></div>
         <div class="detail" v-if="form.date"><CalendarDays :size="19"/>{{dateLabel(form.date,true)}}</div>
         <div class="detail" :class="{chosen:form.time}" aria-live="polite"><Clock3 :size="19"/>{{form.time || t('اختَر وقتًا','Select a time')}} <span v-if="form.time"> · {{duration}} {{t('دقيقة','min')}}</span></div>
+      <p v-if="$page.props.portfolio && form.time">{{t('يُحفظ الموعد في Medora فقط. لا يُرسل طلب حجز إلى العيادة.','This appointment is saved in Medora only. No request is sent to the clinic.')}}</p>
       <p v-if="form.hasErrors" role="alert">{{form.errors.expected?t('تغيّر الموعد. ارجع إلى مواعيدك.','Visit changed. Review your appointments.'):message(form.errors)}}</p>
-      <button class="btn" :disabled="form.processing || unavailable || !form.time"><CalendarCheck :size="19"/>{{form.processing?t('جارٍ الحفظ…','Saving…'):visit?t('تأكيد التعديل','Confirm change'):t('تأكيد الحجز','Confirm appointment') }}</button>
+      <button class="btn" :disabled="form.processing || unavailable || !form.time"><CalendarCheck :size="19"/>{{form.processing?t('جارٍ الحفظ…','Saving…'):visit?t('تأكيد التعديل','Confirm change'):$page.props.portfolio?t('حفظ الموعد','Save appointment'):t('تأكيد الحجز','Confirm appointment') }}</button>
 
       </aside>
     </form>

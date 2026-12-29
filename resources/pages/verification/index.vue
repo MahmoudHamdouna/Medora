@@ -57,6 +57,7 @@ function submit() {
           </div>
           <h2><UploadCloud/>{{application.status==='draft'?t('٣ من ٣ · المستندات','3 of 3 · Documents'):t('إعادة تقديم الطلب','Submit a new application')}}</h2>
           <p>{{t('أرفق ترخيص مزاولة المهنة وشهادة أو شهادتين. سيظهر ملفك للمرضى بعد موافقة الإدارة.', 'Upload your medical license and one or two certificates. Patients can find you once the administration approves your application.')}}</p>
+          <p v-if="$page.props.portfolio">{{t('لحماية خصوصيتك، لا ترفع وثائق أصلية أو ملفات تتضمن بيانات شخصية أو صحية.','For your privacy, do not upload original documents or files containing personal or health information.')}}</p>
           <p>{{t('الملفات المقبولة PDF وJPG وPNG، بحد أقصى 2 ميغابايت لكل ملف.','PDF, JPG or PNG, up to 2 MB per file.')}}</p>
           <form class="fields" @submit.prevent="submit">
             <label>{{t('ترخيص مزاولة المهنة','Medical license')}}<input type="file" required name="license" :accept="accept" @change="selectFiles($event,true)"></label>
