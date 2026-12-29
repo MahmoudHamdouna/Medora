@@ -27,6 +27,11 @@ Route::get('/', Marketing\ShowIndexController::class)->name('index');
 Route::inertia('/forgot-password', 'auth/security', ['mode' => 'forgot'])->middleware('guest')->name('password.request');
 Route::post('/forgot-password', [Security\AccountSecurityController::class, 'forgot'])
     ->middleware(['guest', 'throttle:5,1,forgot'])->name('password.email');
+Route::middleware('guest')->controller(Security\AccountSecurityController::class)->group(function () {
+    Route::get('/forgot-password/code', 'challenge')->name('password.code');
+    Route::post('/forgot-password/code', 'confirmCode')->middleware('throttle:10,1,recovery')->name('password.confirm-code');
+    Route::get('/forgot-password/new', 'newPassword')->name('password.new');
+});
 Route::inertia('/reset-password', 'auth/security', ['mode' => 'reset'])->middleware('guest')->name('password.reset');
 Route::post('/reset-password', [Security\AccountSecurityController::class, 'reset'])
     ->middleware(['guest', 'throttle:6,1,reset'])->name('password.update');

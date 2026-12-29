@@ -19,6 +19,7 @@ watchEffect(()=>{
   const title:Record<string,string>={
     '/':t('احجز موعدًا طبيًا','Find a doctor and book a visit'),'/dashboard':t('لوحتي','Dashboard'),'/login':t('تسجيل الدخول','Sign in'),'/register':t('إنشاء حساب','Create account'),
     '/verify-email':t('تأكيد البريد','Verify email'),'/forgot-password':t('استعادة الحساب','Account recovery'),'/reset-password':t('كلمة مرور جديدة','New password'),
+    '/forgot-password/code':t('رمز الاستعادة','Recovery code'),'/forgot-password/new':t('كلمة مرور جديدة','New password'),
     '/appointments/new':t('حجز موعد','Book appointment'),'/appointments':t('المواعيد','Appointments'),
     '/doctors':t('دليل الأطباء','Doctors'),'/profile':t('ملفي الشخصي','My profile'),'/records':t('ملفي الطبي','Health record'),
     '/notifications':t('الإشعارات','Notifications'),'/verification':t('اعتماد الطبيب','Verification')
