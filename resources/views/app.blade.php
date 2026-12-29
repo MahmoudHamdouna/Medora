@@ -11,6 +11,13 @@
 
             <link rel="icon" type="image/png" sizes="32x32" href="/favicon/favicon-32x32.png?v=2">
             <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon/mark.svg">
+            <style>
+                :root {
+                    --portrait-doctor: url("{{ asset('care/story3.webp') }}");
+                    --portrait-desk: url("{{ asset('care/story1.webp') }}");
+                    --portrait-patient: url("{{ asset('care/story2.webp') }}");
+                }
+            </style>
             <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png?v=2">
             <link rel="manifest" href="/favicon/site.webmanifest?v=3">
 

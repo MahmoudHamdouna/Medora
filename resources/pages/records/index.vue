@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { t } from '../../utils/site'
-import { ShieldCheck } from '@lucide/vue'
+import { ShieldCheck, FileText, Pill } from '@lucide/vue'
 const props=defineProps<{records:any[];profile:Record<string,string>;accesses:any[]}>()
 const prescriptions=ref(false)
 const page = usePage()
@@ -18,12 +18,12 @@ const visible=computed(()=>prescriptions.value?props.records.filter(r=>r.content
     <div class="columns">
       <section>
         <h2>{{t('الزيارات والوصفات','Visits and prescriptions')}}</h2>
-        <p v-if="!records.length">{{t('ستظهر تقارير زياراتك هنا بعد اعتمادها من الطبيب.','Reports appear here once your doctor finalizes them.')}}</p>
-        <div class="filters" v-if="records.length">
+        <p v-if="!records.length" class="record-empty"><FileText :size="26" aria-hidden="true"/>{{t('ستظهر تقارير زياراتك هنا بعد اعتمادها من الطبيب.','Reports appear here once your doctor finalizes them.')}}</p>
+        <div class="filters" role="group" :aria-label="t('تصفية الزيارات','Filter visits')" v-if="records.length">
           <button :aria-pressed="!prescriptions" @click="prescriptions=false">{{t('كل الزيارات','All visits')}} ({{records.length}})</button>
           <button :aria-pressed="prescriptions" @click="prescriptions=true">{{t('بوصفة طبية','With prescription')}}</button>
         </div>
-        <p v-if="prescriptions&&!visible.length">{{t('لا توجد وصفات منشورة بعد.','No published prescriptions yet.')}}</p>
+        <p v-if="prescriptions&&!visible.length" role="status" class="record-empty"><Pill :size="26" aria-hidden="true"/>{{t('لا توجد وصفات منشورة بعد.','No published prescriptions yet.')}}</p>
         <record-list :records="visible" :selected="target" printable/>
       </section>
       <aside>

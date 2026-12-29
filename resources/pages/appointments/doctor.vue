@@ -51,6 +51,15 @@ function selectDate(event: Event) {
   filter.value = value ? 'date' : 'today'
 }
 
+function showToday(status:string) {
+  const active = tab.value === 0 && filter.value === 'today' && state.value === status
+  tab.value = 0
+  filter.value = 'today'
+  clearFilters()
+  if (!active) state.value = status
+  schedulePanel.value?.scrollIntoView({ block: 'start', behavior: paused.value ? 'instant' : 'smooth' })
+}
+
 function showUpcoming() {
   tab.value = 0
   filter.value = 'upcoming'
@@ -160,9 +169,9 @@ watch(tab,()=>notice.value=error.value='')
         <section class="summary" aria-labelledby="today-heading">
           <h2 id="today-heading">{{t('اليوم في العيادة','Today at a glance')}}</h2>
           <dl>
-            <div><dt>{{t('بانتظار الوصول','Expected')}}</dt><dd>{{todayVisits.filter(v=>visitState(v)==='scheduled').length}}</dd></div>
-            <div><dt>{{t('وصلوا للعيادة','Checked in')}}</dt><dd>{{todayVisits.filter(v=>v.arrived && v.status==='scheduled').length}}</dd></div>
-            <div><dt>{{t('زيارات مكتملة','Completed')}}</dt><dd>{{todayVisits.filter(v=>v.status==='completed').length}}</dd></div>
+            <div><dt><button :aria-pressed="tab===0 && filter==='today' && state==='scheduled'" @click="showToday('scheduled')">{{t('بانتظار الوصول','Expected')}}</button></dt><dd>{{todayVisits.filter(v=>visitState(v)==='scheduled').length}}</dd></div>
+            <div><dt><button :aria-pressed="tab===0 && filter==='today' && state==='arrived'" @click="showToday('arrived')">{{t('وصلوا للعيادة','Checked in')}}</button></dt><dd>{{todayVisits.filter(v=>v.arrived && v.status==='scheduled').length}}</dd></div>
+            <div><dt><button :aria-pressed="tab===0 && filter==='today' && state==='completed'" @click="showToday('completed')">{{t('زيارات مكتملة','Completed')}}</button></dt><dd>{{todayVisits.filter(v=>v.status==='completed').length}}</dd></div>
           </dl>
         </section>
       </aside>
@@ -198,7 +207,11 @@ watch(tab,()=>notice.value=error.value='')
               <option v-for="item in clinics" :key="item.id" :value="item.id">{{item.name}}</option>
             </select>
           </div>
-          <div v-if="!visible.length" class="empty">
+          <div v-if="visible.length && (query || clinic || state)" class="schedule-result">
+            <span role="status">{{t('عدد المواعيد المطابقة','Matching visits')}} · {{visible.length}}</span>
+            <button class="textlink" @click="clearFilters">{{t('مسح التصفية','Clear filters')}}</button>
+          </div>
+          <div v-if="!visible.length" class="empty" role="status">
             <CalendarDays :size="26"/>
             <h3>{{query || clinic || state?t('لا توجد مواعيد تطابق البحث','No matching visits'):t('لا توجد مواعيد في هذه الفترة','No visits in this period')}}</h3>
             <button v-if="query || clinic || state" class="textlink" @click="clearFilters">{{t('مسح التصفية','Clear filters')}}</button>
@@ -256,7 +269,7 @@ watch(tab,()=>notice.value=error.value='')
             <button class="btn" :disabled="leave.processing"><Plus :size="17"/>{{t('إضافة إجازة','Add leave')}}</button>
           </form>
           <h3 class="date">{{t('الإجازات الحالية والقادمة','Current and upcoming leave')}}</h3>
-          <p v-if="!leaves.length">{{t('لا توجد إجازات مسجّلة.','No leave scheduled.')}}</p>
+          <p v-if="!leaves.length" class="empty">{{t('لا توجد إجازات مسجّلة.','No leave scheduled.')}}</p>
           <div class="period" v-for="l in leaves" :key="l.id">
             <span>{{dateLabel(l.from)}} – {{dateLabel(l.until)}}</span>
             <button class="danger" @click="remove(l.id,dateLabel(l.from)+' – '+dateLabel(l.until))">{{t('إلغاء الإجازة','Remove leave')}}</button>

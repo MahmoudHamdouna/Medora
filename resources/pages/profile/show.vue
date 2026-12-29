@@ -51,7 +51,10 @@ const form = useForm({
       </section>
       <p role="alert" v-if="form.hasErrors">{{ message(form.errors) }}</p>
       <p role="status" v-if="form.recentlySuccessful">{{t('تم حفظ التغييرات.','Changes saved.')}}</p>
-      <button class="btn" :disabled="form.processing">{{t('حفظ التغييرات','Save changes')}}</button>
+      <div class="save-profile">
+        <button class="btn" :disabled="form.processing">{{form.processing?t('جارٍ الحفظ…','Saving…'):t('حفظ التغييرات','Save changes')}}</button>
+        <button v-if="form.isDirty" type="button" class="textlink" :disabled="form.processing" @click="form.reset();form.clearErrors()">{{t('تراجع عن التغييرات','Discard changes')}}</button>
+      </div>
     </form>
     <section class="settings-security">
       <h2>{{t('تغيير كلمة المرور','Change password')}}</h2>

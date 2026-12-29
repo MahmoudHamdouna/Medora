@@ -1,13 +1,18 @@
 <script setup lang="ts">
 import { router,usePage } from '@inertiajs/vue3'
-import { CheckCheck, CalendarCheck, CalendarClock, CalendarX } from '@lucide/vue'
+import { Bell, CheckCheck, CalendarCheck, CalendarClock, CalendarX } from '@lucide/vue'
 import { t } from '../../utils/site'
 import { labels, date } from '../../utils/visitAlerts'
 type Alert={id:number;event:string;counterpart:string;clinic:string|null;starts_at:string;previous_at:string|null;read_at:string|null;created_at:string}
 defineProps<{alerts:{data:Alert[];next_page_url:string|null;prev_page_url:string|null}}>()
 const page=usePage()
+const reading=ref(false)
 function read(id?:number){
-  router.patch('/notifications/read'+(id?'/'+id:''),{},{preserveScroll:true})
+  if(reading.value) return
+  reading.value=true
+  router.patch('/notifications/read'+(id?'/'+id:''),{},{
+    preserveScroll:true, showProgress:false, onFinish:()=>{reading.value=false}
+  })
 }
 
 </script>
@@ -15,9 +20,9 @@ function read(id?:number){
   <main class="wrap workspace inbox">
     <div class="section-heading">
       <h1>{{t('الإشعارات','Notifications')}} <small v-if="page.props.unread_count">{{page.props.unread_count}} {{t('غير مقروءة','unread')}}</small></h1>
-      <button v-if="page.props.unread_count" class="textlink" @click="read()"><CheckCheck :size="18"/>{{t('تحديد الكل كمقروء','Mark all as read')}}</button>
+      <button v-if="page.props.unread_count" class="textlink" :disabled="reading" @click="read()"><CheckCheck :size="18"/>{{t('تحديد الكل كمقروء','Mark all as read')}}</button>
     </div>
-    <p v-if="!alerts.data.length">{{t('ستظهر هنا تحديثات حجوزاتك.','Booking updates will appear here.')}}</p>
+    <p v-if="!alerts.data.length" class="inbox-empty"><Bell :size="26" aria-hidden="true"/>{{t('ستظهر هنا تحديثات حجوزاتك.','Booking updates will appear here.')}}</p>
     <article v-for="a in alerts.data" :key="a.id" :class="{fresh:!a.read_at}">
       <component :is="a.event==='cancelled'?CalendarX:a.event==='rescheduled'?CalendarClock:CalendarCheck" :size="22"/>
       <div>
@@ -27,7 +32,7 @@ function read(id?:number){
       </div>
       <div class="meta">
         <time :datetime="a.created_at">{{t('وصل في','Received')}} {{date(a.created_at)}}</time>
-        <button v-if="!a.read_at" @click="read(a.id)">{{t('تحديد كمقروء','Mark as read')}}</button>
+        <button v-if="!a.read_at" :disabled="reading" @click="read(a.id)">{{t('تحديد كمقروء','Mark as read')}}</button>
       </div>
     </article>
     <div class="links">

@@ -50,8 +50,13 @@
 .home .departments .textlink {display:inline-flex;min-height:44px;margin-block:14px}
 .home .departments .textlink svg {transition:rotate .35s}
 .home .departments .textlink[aria-expanded=true] svg {rotate:180deg}
-.home .searchbox {margin:auto;border-radius:99px;min-height:58px;padding:6px;padding-inline-start:18px;box-shadow:0 7px 26px #17246e0a;border-color:var(--line)}
+.home .searchbox {margin:0 auto clamp(26px,3vw,44px);border-radius:99px;min-height:58px;padding:6px;padding-inline-start:18px;box-shadow:0 7px 26px #17246e0a;border-color:var(--line)}
 .home .searchbox .btn {min-height:46px;min-width:0}
+.home .searchbox:focus-within {outline-offset:3px}
+.home .searchbox input::placeholder {color:var(--muted)}
+.home .controls button:focus-visible,.home .choices a:focus-visible {outline-color:var(--seafoam)}
+.home .choices {flex-wrap:wrap}
+.home .controls button[aria-pressed=true] span {background:#ffffffb0}
 .home #specialty-list {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(9px,1.4vw,22px)}
 .home #specialty-list button {display:grid;justify-items:center;align-content:center;gap:7px;background:var(--tone);border-radius:clamp(15px,1.65vw,26px);padding:clamp(12px,1.6vw,25px) 6px;font-weight:550;transition:translate .36s var(--ease),box-shadow .36s}
 .home #specialty-list img {width:min(77%,139px);aspect-ratio:1;mix-blend-mode:multiply;transition:transform .25s var(--ease)}
@@ -145,7 +150,7 @@
   .home .photos img {object-position:center 38%}
   .home .silk {display:none}
   .home .thread {width:40%;inset-inline-start:6%;bottom:17%}
-  .home .controls button {min-width:33px}
+  .home .controls button {min-width:40px}
   .home h2 {font-size:clamp(22px,5.75vw,33px)}
   .home #specialty-list {grid-template-columns:repeat(6,minmax(0,1fr))}
   .home #specialty-list button {grid-column:span 2;font-size:clamp(12px,3.3vw,16px);padding:10px 3px}
@@ -158,7 +163,8 @@
   .home .stage button,.home summary {font-size:1rem}
   .home .searchbox {gap:6px;padding-inline-start:10px}
   .home .searchbox .btn {padding-inline:13px}
-  .home .searchbox input {font-size:14px}
+  .home .searchbox input {font-size:16px}
+  .home .searchbox input::placeholder {font-size:13px}
 }
 @media(max-width:380px) {
   .home .searchbox .btn svg {display:none}

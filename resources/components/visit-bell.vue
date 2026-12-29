@@ -28,11 +28,12 @@ onUnmounted(()=>{
 })
 </script>
 <template>
-  <router-link href="/notifications" class="bell" :aria-label="t('الإشعارات','Notifications')+' ('+count+')'">
+  <router-link href="/notifications" class="bell" :aria-current="page.component==='notifications/index'?'page':undefined" :aria-label="t('الإشعارات','Notifications')+' ('+count+')'">
     <Bell :size="21"/><span v-if="count">{{count>99?'99+':count}}</span>
   </router-link>
 </template>
 <style scoped>
 .bell{position:relative;display:grid;place-items:center;width:32px;height:40px}
-.bell span{position:absolute;top:0;inset-inline-end:-4px;background:#9a442b;color:white;font-size:11px;line-height:18px;min-width:18px;padding-inline:3px;text-align:center;border-radius:12px}
+.bell:is(:hover,[aria-current]){color:var(--green)}
+.bell span{position:absolute;top:0;inset-inline-end:-4px;background:var(--brand-blue);box-shadow:0 0 0 2px white;color:white;font-size:11px;line-height:18px;min-width:18px;padding-inline:3px;text-align:center;border-radius:12px}
 </style>

@@ -11,7 +11,23 @@
 .directory .results {margin:44px 3% 0}
 .directory :is(.result-title,.person,.location,.links,.about article,h2,.verified) {display:flex;align-items:center;gap:12px}
 .directory .result-title,.directory .about article {justify-content:space-between}
-.directory .result-title {padding-bottom:20px;border-bottom:1px solid var(--line)}
+.directory .result-title {justify-content:start;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.directory .result-tools {display:flex;flex-wrap:wrap;gap:8px;margin-inline-start:auto}
+.directory .result-tools button {
+  display:flex;justify-content:center;align-items:center;gap:8px;min-height:44px;
+  padding:6px 14px;border:1px solid var(--line);border-radius:10px;font-size:.93rem
+}
+.directory .result-tools button:is(:hover,[aria-pressed=true]) {border-color:var(--brand-blue);color:var(--brand-blue)}
+.directory .result-tools button[aria-pressed=true] {background:var(--brand-surface);font-weight:600}
+.directory .textlink {min-height:44px}
+.directory .about section {min-width:0}
+.directory .about article .textlink {flex-shrink:0}
+.directory .person:hover h3 {text-decoration:underline;text-underline-offset:5px}
+@media(max-width:740px) {
+  .directory .result-title {justify-content:space-between}
+  .directory .result-tools {width:100%}
+  .directory .result-tools button {flex:1;padding-inline:6px;font-size:.89rem;gap:6px}
+}
 .directory h2 {font-size:clamp(21px,1.8vw,28px)}
 .directory h2 span,.directory h2 svg,.directory .location svg,.directory .person:hover {color:var(--green)}
 .directory .result {display:grid;align-items:center;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) auto;gap:24px;border-bottom:1px solid var(--line);padding:26px 0}

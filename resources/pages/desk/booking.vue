@@ -102,9 +102,9 @@ function save() {
             <label>{{t('التاريخ','Date')}}<input type="date" :min="today" v-model="form.date" required></label>
           </div>
           <div aria-live="polite">
-            <p v-if="loading">{{t('جارٍ تحميل الأوقات…','Loading available times…')}}</p>
+            <slot-loading v-if="loading"/>
             <button v-else-if="failed" class="textlink" type="button" @click="retry++"><RefreshCw :size="16"/>{{t('تعذّر تحميل الأوقات. حاول مجددًا.','Unable to load times. Try again.')}}</button>
-            <p v-else-if="!slots.length">{{t('لا يوجد وقت متاح. جرّب يومًا آخر.','No openings. Try another day.')}}</p>
+            <p v-else-if="!slots.length" class="empty-times">{{t('لا يوجد وقت متاح. جرّب يومًا آخر.','No openings. Try another day.')}}</p>
             <fieldset v-else>
               <legend>{{t('الأوقات المتاحة','Available times')}} <small>{{t('بتوقيت العيادة','Clinic time')}}</small></legend>
               <div dir="ltr" class="booking-times">

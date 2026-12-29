@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Search, MapPin, CalendarCheck, ArrowRight, SearchX, Clock3 } from '@lucide/vue'
+import { Search, MapPin, CalendarCheck, ArrowRight, SearchX, Clock3, ArrowDownWideNarrow, Check } from '@lucide/vue'
 import { t, specialty, visitor, specialties } from '../../utils/site'
 import './directory.css'
 
@@ -26,8 +26,18 @@ function bookingUrl(doctor: DirectoryDoctor) {
   return '/appointments/new?' + query
 }
 const search=ref('')
+const onlyAvailable=ref(false)
+const byTime=ref(false)
+function clearSearch(){
+  search.value=''
+  onlyAvailable.value=false
+  byTime.value=false
+}
 watch(()=>page.url,url=>{
-  search.value=new URL(url,location.origin).searchParams.get('q')?.slice(0,160)||''
+  const params=new URL(url,location.origin).searchParams
+  search.value=params.get('q')?.slice(0,160)||''
+  onlyAvailable.value=params.get('available')==='1'
+  byTime.value=params.get('sort')==='time'
 },{immediate:true})
 const term=computed({
   get:()=>specialties.some(([key])=>key===search.value)?specialty(search.value):search.value,
@@ -40,13 +50,26 @@ function clinicLabel(doctor){
 }
 const filtered=computed(()=>{
   const query=search.value.trim().toLowerCase()
-  return page.props.doctors.filter(d=>{
+  const matches=page.props.doctors.filter(d=>{
+    if (onlyAvailable.value && !earliestSlots.value[d.id]) return false
     const entry=specialties.find(([key])=>d.speciality?.toLowerCase().startsWith(key))
     const fields=[d.user.name,d.speciality,...(entry||[]),...d.bookable_clinics.flatMap(c=>[c.name,c.city])]
     return fields.join(' ').toLowerCase().includes(query)
   })
+  if (!byTime.value) return matches
+  return matches.sort((a:DirectoryDoctor,b:DirectoryDoctor)=>{
+    const x=earliestSlots.value[a.id], y=earliestSlots.value[b.id]
+    if (!x || !y) return Number(!!y)-Number(!!x)
+    return x.date.localeCompare(y.date) || x.time.localeCompare(y.time)
+  })
 })
-const suffix=computed(()=>search.value.trim()?'?q='+encodeURIComponent(search.value.trim()):'')
+const suffix=computed(()=>{
+  const params=new URLSearchParams()
+  if(search.value.trim()) params.set('q',search.value.trim())
+  if(onlyAvailable.value) params.set('available','1')
+  if(byTime.value) params.set('sort','time')
+  return params.size ? '?'+params : ''
+})
 </script>
 <template>
   <main class="directory wrap">
@@ -57,14 +80,22 @@ const suffix=computed(()=>search.value.trim()?'?q='+encodeURIComponent(search.va
         <p>{{t('ابحث عن طبيبك واختر العيادة التي تناسبك.','Find your doctor and choose a clinic near you.')}}</p>
         <label class="lookup">
           <Search :size="21"/>
-          <input type="search" v-model="term" maxlength="160" :aria-label="t('بحث في الدليل','Search directory')" :placeholder="t('اسم الطبيب، التخصص، العيادة أو المدينة','Name, specialty, clinic or city')">
+          <input type="search" v-model="term" maxlength="160" :aria-label="t('بحث في الدليل بالاسم أو التخصص أو العيادة أو المدينة','Search directory by doctor, specialty, clinic or city')" :placeholder="t('طبيب، تخصص، عيادة أو مدينة','Doctor, specialty, clinic or city')">
         </label>
       </div>
     </section>
     <section class="results">
       <div class="result-title">
         <h2 aria-live="polite">{{t('نتائج البحث','Results')}} <span>{{filtered.length}}</span></h2>
-        <button v-if="search" class="textlink" @click="search=''">{{t('عرض الكل','Show all')}}</button>
+        <button v-if="search || onlyAvailable || byTime" class="textlink" @click="clearSearch">{{t('إعادة ضبط','Reset')}}</button>
+        <div class="result-tools" role="group" :aria-label="t('تصفية وترتيب الأطباء','Filter and sort doctors')">
+          <button :aria-pressed="onlyAvailable" @click="onlyAvailable=!onlyAvailable">
+            <component :is="onlyAvailable?Check:CalendarCheck" :size="17"/>{{t('المتاحون فقط','Available only')}}
+          </button>
+          <button :aria-pressed="byTime" @click="byTime=!byTime">
+            <ArrowDownWideNarrow :size="17"/>{{t('الأقرب موعدًا','Soonest first')}}
+          </button>
+        </div>
       </div>
       <article class="result" v-for="(doctor,i) in filtered" :key="doctor.id" :style="{'--order':Math.min(i,5)}">
         <router-link class="person" :href="'/doctors/'+doctor.id+suffix">
@@ -96,7 +127,7 @@ const suffix=computed(()=>search.value.trim()?'?q='+encodeURIComponent(search.va
           <router-link v-if="visitor.role==='patient' && (!doctor.practices_exists||doctor.bookable_clinics.length)" class="btn" :href="bookingUrl(doctor)"><CalendarCheck :size="18"/>{{t('حجز موعد','Book visit')}}</router-link>
         </div>
       </article>
-      <div class="empty" v-if="!filtered.length"><SearchX :size="36"/><p>{{search?t('لم نجد طبيبًا يطابق بحثك. جرّب اسمًا أو تخصصًا آخر.','No matches. Try another name or specialty.'):t('لا يوجد أطباء في الدليل حاليًا.','No doctors are listed yet.')}}</p></div>
+      <div class="empty" v-if="!filtered.length"><SearchX :size="36"/><p>{{onlyAvailable?t('لا توجد مواعيد متاحة ضمن هذه النتائج.','No appointments are available for these results.'):search?t('لم نجد طبيبًا يطابق بحثك. جرّب اسمًا أو تخصصًا آخر.','No matches. Try another name or specialty.'):t('لا يوجد أطباء في الدليل حاليًا.','No doctors are listed yet.')}}</p></div>
     </section>
   </main>
 </template>

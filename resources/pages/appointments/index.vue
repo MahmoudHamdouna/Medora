@@ -53,10 +53,11 @@ const success=computed(()=>({booked:t('تم تأكيد حجزك.','Booking confi
     <p v-else-if="consent.recentlySuccessful" role="status">{{t('تم تحديث إذن المشاركة','Sharing permission updated')}}</p>
     <p v-if="cancellation.hasErrors" role="alert">{{t('تغيّر هذا الموعد. راجع التفاصيل الحالية.','This appointment changed. Check the updated details.')}}</p>
     <p v-else-if="success" role="status">{{success}}</p>
-    <div class="visit-tabs">
+    <div class="visit-tabs" role="group" :aria-label="t('حالة المواعيد','Appointment status')">
       <button v-for="(name,i) in [t('القادمة','Upcoming'),t('السابقة','Past'),t('الملغاة','Cancelled')]" :key="i" :aria-pressed="tab===i" @click="tab=i">{{name}} <small>{{groups[i].length}}</small></button>
     </div>
-    <section class="blank" v-if="!groups[tab].length">
+    <section class="blank" role="status" v-if="!groups[tab].length">
+      <CalendarClock class="blank-icon" :size="26" aria-hidden="true"/>
       <h3>{{[t('ما عندك مواعيد قادمة','No upcoming appointments'),t('لا توجد زيارات سابقة','No past visits'),t('لا توجد مواعيد ملغاة','No cancelled visits')][tab]}}</h3>
       <router-link class="textlink" href="/doctors" v-if="tab===0">{{t('تصفّح دليل الأطباء','Explore doctors')}} <ArrowUpRight :size="18"/></router-link>
     </section>
@@ -97,7 +98,7 @@ const success=computed(()=>({booked:t('تم تأكيد حجزك.','Booking confi
         <strong>{{removing.doctor.user.name}}</strong>
         <p>{{date(removing)}} · {{clock(removing.starts_at)}}</p>
         <p>{{t('بعد الإلغاء يصبح الوقت متاحًا لحجز آخر.','Cancelling releases this time for another booking.')}}</p>
-        <button class="btn" :disabled="cancellation.processing" @click="cancel">{{t('تأكيد الإلغاء','Confirm cancellation')}}</button>
+        <button class="btn destructive" :disabled="cancellation.processing" @click="cancel">{{t('تأكيد الإلغاء','Confirm cancellation')}}</button>
         <button @click="removing=undefined">{{t('الاحتفاظ بالموعد','Keep appointment')}}</button>
       </div>
     </modal-sheet>
@@ -128,6 +129,7 @@ article{display:grid;grid-template-columns:32% 1fr auto;gap:28px;align-items:cen
 .next strong{font-size:clamp(36px,4vw,56px);margin:14px 0 3px}
 .caption,.next small{color:#c4e4d1}
 .blank{padding:42px 28px;background:var(--cream);border-inline-start:3px solid #b39b70}
+.blank-icon{color:var(--green);margin-bottom:14px}
 .blank h3{font-size:1.3rem;margin-bottom:12px}
 @media(max-width:800px){
 .visits article,.visits article.next{grid-template-columns:minmax(0,1fr);padding:0 0 22px;gap:18px;margin-bottom:22px}
