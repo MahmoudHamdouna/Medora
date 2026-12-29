@@ -1,4 +1,4 @@
-@import "../fonts/stylesheet.css";
+@import "@fontsource-variable/figtree";
 @import "@fontsource-variable/alexandria";
 @import "./foundation.css";
 @import "tailwindcss" source("../");
@@ -19,7 +19,7 @@ button,a{transition:color var(--motion),background var(--motion),transform var(-
 .bar,.section-heading,.listing{justify-content:space-between}
 .bar{min-height:88px;gap:22px}
 .mast{position:relative;z-index:20;background:var(--paper);border-bottom:1px solid #113e3612}
-.brand{font-family:Europa,sans-serif;font-weight:700;font-size:30px;letter-spacing:-1.45px;gap:7px;line-height:1}
+.brand{font-family:var(--font-latin);font-weight:625;font-size:30px;letter-spacing:-1.45px;gap:7px;line-height:1}
 .brand svg{width:39px;color:var(--green)}
 .brand b{color:var(--green)}
 nav,.actions{font-size:1rem;font-weight:500;gap:clamp(15px,2.2vw,40px)}
@@ -29,7 +29,7 @@ nav>*{position:relative;white-space:nowrap}
 nav [aria-current],nav>*:hover,.actions button:not(.btn):hover{color:var(--green)}
 nav [aria-current]::after{position:absolute;content:"";bottom:-10px;left:0;right:0;height:2px;background:var(--green)}
 .actions{gap:clamp(13px,1.6vw,26px);white-space:nowrap}
-.language{gap:6px;font:500 15px Europa,"Alexandria Variable",sans-serif;padding-inline-end:1.35vw;border-inline-end:1px solid #cbd7ce}
+.language{gap:6px;font:500 15px var(--font-latin);padding-inline-end:1.35vw;border-inline-end:1px solid #cbd7ce}
 .hamburger,.mobile-action{display:none}
 .btn{display:inline-flex;justify-content:center;gap:14px;background:var(--ink);color:white;padding:0 24px;min-height:var(--control);border-radius:var(--radius);font-weight:500;white-space:nowrap}
 .btn:hover{background:var(--green);transform:translateY(-1px)}
@@ -70,7 +70,7 @@ footer .bar{min-height:110px}
 .listing{gap:22px;padding-block:30px;border-bottom:1px solid var(--line)}
 .identity{gap:22px;overflow-wrap:anywhere}
 .identity p{margin-top:4px}
-.monogram{display:grid;place-items:center;flex:none;width:68px;height:76px;background:#e1eee6;border-radius:45px 45px 8px 8px;font:32px Optima,"Alexandria Variable",sans-serif}
+.monogram{display:grid;place-items:center;flex:none;width:68px;height:76px;background:#e1eee6;border-radius:45px 45px 8px 8px;font:32px var(--font-latin)}
 .bio{max-width:70ch;white-space:pre-line;overflow-wrap:anywhere}
 .sheet{position:relative;z-index:50}
 .screen{position:fixed;inset:0;overflow-y:auto;display:flex;padding:18px;background:#052a24a8}

@@ -19,8 +19,8 @@
   --line: #d6e2d9;
   --brass: #b38342;
   --danger: #9b362a;
-  --font-latin: Europa, "Alexandria Variable", sans-serif;
-  --font-arabic: "Alexandria Variable", Europa, sans-serif;
+  --font-latin: "Figtree Variable", "Alexandria Variable", sans-serif;
+  --font-arabic: "Alexandria Variable", "Figtree Variable", sans-serif;
   --font-display: Georgia, "Times New Roman", serif;
   --font-body: var(--font-latin);
   --gutter: clamp(20px, 6.4vw, 112px);

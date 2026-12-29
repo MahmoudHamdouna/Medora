@@ -53,7 +53,7 @@
 .doctor-dashboard .next hr { border-color: #ccd7f3; margin-block: 18px; }
 .doctor-dashboard .next h3 { font-size: 1.2rem; }
 .doctor-dashboard .next .textlink { margin-top: 18px; font-size: .92rem; }
-.doctor-dashboard .hour { color: var(--green); font: 600 clamp(40px, 5vw, 67px)/1.18 Europa, sans-serif; margin-top: 16px; letter-spacing: -.055em; }
+.doctor-dashboard .hour { color: var(--green); font: 600 clamp(40px, 5vw, 67px)/1.18 var(--font-latin); margin-top: 16px; letter-spacing: -.055em; }
 .doctor-dashboard .summary { padding: 24px 5px 0; }
 .doctor-dashboard .summary div, .doctor-dashboard .period {
   display: flex;

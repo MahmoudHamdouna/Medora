@@ -48,7 +48,7 @@ small {color:var(--muted);margin-top:-10px}
 .steps li {gap:6px;white-space:nowrap}
 .steps li+li {flex:1}
 .steps li+li::before {content:"";height:1px;flex:1;background:var(--line)}
-.steps span {font:600 14px Europa;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#eef2ff}
+.steps span {font:600 14px var(--font-latin);display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#eef2ff}
 .steps [aria-current] {color:var(--green);font-weight:600}
 .steps [aria-current] span {background:var(--green);color:white}
 .steps .done span {background:var(--seafoam)}
