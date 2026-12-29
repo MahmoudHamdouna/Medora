@@ -146,8 +146,8 @@ onUnmounted(() => {
 const questions = [
   ['هل أحتاج إلى حساب لتصفّح التخصصات؟','Can I browse specialties without an account?','يمكنك تصفّح التخصصات هنا. سجّل الدخول لعرض الأطباء ومواعيدهم المتاحة.','Browse specialties here, then sign in to see doctors and their available times.'],
   ['أين أجد تقرير الزيارة والوصفة؟','Where can I find my report and prescription?','من «ملفي الطبي» افتح الزيارة المطلوبة لعرض التقرير والوصفة بعد توثيقهما.','Open the visit in your health record to view the report and prescription once documented.'],
-  ['هل أحتاج إلى حساب للحجز؟','Do I need an account to book?','نعم. ابدأ البحث هنا، ثم سجّل الدخول أو أنشئ حساب مريض لعرض الأطباء وحجز موعد.','Yes. Start your search here, then sign in or create a patient account to view doctors and book.'],
-  ['هل أستطيع تغيير موعدي أو إلغاءه؟','Can I reschedule or cancel?','قبل بدء الموعد، افتح «مواعيدي» واختر إعادة الجدولة أو الإلغاء. يبقى موعدك الأصلي محفوظًا إذا تعذّر التعديل.','Before the visit starts, open Appointments to reschedule or cancel. If the change fails, your original booking is kept.'],
+  ['هل أحتاج إلى حساب للحجز؟','Do I need an account to book?','نعم، سجّل الدخول بحساب مريض وأكّد بريدك الإلكتروني قبل الحجز.','Yes. Sign in with a patient account and verify your email before booking.'],
+  ['هل يمكنني تعديل موعدي أو إلغاؤه؟','Can I reschedule or cancel?','يمكنك تعديل الموعد أو إلغاؤه من «مواعيدي» قبل بدئه ما لم يُسجّل وصولك. يبقى موعدك الأصلي محفوظًا إذا تعذّر التعديل.','You can reschedule or cancel in Appointments before the visit starts, unless you’ve already checked in. If the change fails, your original booking is kept.'],
   ['مَن يمكنه رؤية ملفي الطبي؟','Who can see my health record?','يرى الطبيب تقاريره السابقة لك. فتح الملف الكامل يحتاج موافقتك لكل موعد، ويمكنك سحبها من «مواعيدي». ينتهي الإذن بإتمام الزيارة أو بعد 24 ساعة من موعدها، أيهما أقرب.','Doctors can see their own previous reports for you. Access to your full record requires permission for each visit. Revoke it in Appointments. Access ends at completion or 24 hours after the scheduled start, whichever comes first.'],
   ['كيف أنضم إلى المنصة كطبيب؟','How do I join as a doctor?','اختر «طبيب» عند إنشاء الحساب، وأدخل مؤهلاتك ثم ارفع ترخيص المزاولة وشهادة أو شهادتين. يظهر ملفك في الدليل بعد موافقة الإدارة.','Choose Doctor at registration, enter your qualifications and upload your license and one or two certificates. Your profile appears after approval.']
 ]
@@ -216,7 +216,7 @@ const questions = [
     </section>
     <section v-if="available.length" class="wrap openings" aria-labelledby="available-title" data-reveal>
       <h2 id="available-title">{{t('أقرب المواعيد المتاحة','Next available visits')}}</h2>
-      <p>{{t('بتوقيت القدس','Jerusalem time')}}</p>
+      <p>{{t('اختر موعدًا لمراجعة تفاصيله قبل تأكيد الحجز.','Choose a time to review the details before you confirm.')}}</p>
       <article v-for="doctor in available" :key="doctor.id">
         <router-link :href="'/doctors/'+doctor.id" class="doctor-id">
           <doctor-symbol :specialty="doctor.speciality" :photo="doctor.photo"/>

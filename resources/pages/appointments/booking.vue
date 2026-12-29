@@ -123,7 +123,7 @@ function submit(){
         <button v-else-if="failed" type="button" @click="refresh++">{{t('تعذّر التحميل. حاول مجددًا','Unable to load. Retry')}}</button>
         <p v-else-if="!slots.length">{{t('لا توجد أوقات متاحة. اختر تاريخًا آخر.','No openings. Choose another date.')}}</p>
         <fieldset v-else>
-          <legend>{{t('توقيت القدس','Jerusalem time')}} · {{duration}} {{t('دقيقة','min')}}</legend>
+          <legend>{{t('اختر وقتًا بتوقيت العيادة','Choose a time (clinic time)')}} · {{duration}} {{t('دقيقة','min')}}</legend>
           <div class="openings" dir="ltr">
             <button type="button" v-for="time in slots" :key="time" :aria-pressed="form.time===time" @click="form.time=time;staleSuggestion=false;form.clearErrors()">{{time}}</button>
           </div>
@@ -145,7 +145,6 @@ function submit(){
       <p v-if="form.hasErrors" role="alert">{{form.errors.expected?t('تغيّر الموعد. ارجع إلى مواعيدك.','Visit changed. Review your appointments.'):message(form.errors)}}</p>
       <button class="btn" :disabled="form.processing || unavailable || !form.time"><CalendarCheck :size="19"/>{{form.processing?t('جارٍ الحفظ…','Saving…'):visit?t('تأكيد التعديل','Confirm change'):t('تأكيد الحجز','Confirm appointment') }}</button>
 
-        <p class="note">{{t('جميع الأوقات بتوقيت القدس','All times are in Jerusalem time')}}</p>
       </aside>
     </form>
   </main>

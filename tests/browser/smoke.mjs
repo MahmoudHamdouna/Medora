@@ -5,7 +5,7 @@ import { once } from 'node:events'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { chromium } from 'playwright-core'
 
@@ -28,7 +28,7 @@ const env = {
   DATABASE_URL: 'null', DB_DATABASE: join(temp, 'demo.sqlite'), BCRYPT_ROUNDS: '4',
   SESSION_DRIVER: 'file', SESSION_SECURE_COOKIE: 'false', SESSION_DOMAIN: 'null',
   VIEW_COMPILED_PATH: join(storage, 'framework/views'), MAIL_MAILER: 'array', BREVO_API_KEY: '', MEDORA_UPLOADS_DISK: 'local',
-  CACHE_DRIVER: 'array', CACHE_STORE: 'array', QUEUE_CONNECTION: 'sync',
+  CACHE_DRIVER: 'file', CACHE_STORE: 'file', QUEUE_CONNECTION: 'sync',
 }
 const options = { env, windowsHide: true, stdio: 'ignore' }
 let browser, server
@@ -49,7 +49,27 @@ try {
   execFileSync('php', ['artisan', 'migrate', '--seed', '--no-interaction'], options)
   const logins = readdirSync(vault).find(file => file.startsWith('medora-demo-'))
   const accounts = new Map(readFileSync(join(vault, logins), 'utf8').trim().split(/\r?\n/).slice(2).map(row => row.split(' | ')))
-  server = spawn('php', ['-S', address, resolve('vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php')],
+  // Read the isolated array mailer after Laravel runs its deferred callbacks.
+  const testRouter = join(temp, 'browser-router.php')
+  writeFileSync(testRouter, String.raw`<?php
+    // PHP's built-in server may omit process variables from the superglobals Laravel reads.
+    $_SERVER['LARAVEL_STORAGE_PATH'] = $_ENV['LARAVEL_STORAGE_PATH'] = getenv('LARAVEL_STORAGE_PATH');
+    if (parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) === '/forgot-password'
+        && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        register_shutdown_function(function () {
+            if (config('mail.default') !== 'array' || config('services.brevo.key')
+                || storage_path() !== getenv('LARAVEL_STORAGE_PATH')) return;
+            foreach (app('mailer')->getSymfonyTransport()->messages() as $mail) {
+                $html = $mail->getOriginalMessage()->getHtmlBody();
+                if (preg_match('/>([0-9]{6})<\/div>/', $html, $match)) {
+                    file_put_contents(storage_path('app/private/recovery.fixture'), $match[1]);
+                }
+            }
+        });
+    }
+    return require getcwd().'/../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php';
+  `)
+  server = spawn('php', ['-S', address, testRouter],
     { ...options, cwd: 'public' })
   for (let i = 0; i < 60; i++) {
     assert.equal(server.exitCode, null, 'Isolated PHP server stopped')
@@ -98,20 +118,26 @@ try {
       }
     }
     if (role === 'patient') {
-      // Only the disposable fixture is modified. Use the actual broker with no mail service.
-      const token = execFileSync('php', ['-r', String.raw`
-        require 'vendor/autoload.php';
-        $app = require 'bootstrap/app.php';
-        $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
-        if (config('database.default') !== 'sqlite' || config('database.connections.sqlite.url')
-            || config('database.connections.sqlite.database') !== getenv('DB_DATABASE')) exit(1);
-        echo Illuminate\Support\Facades\Password::createToken(App\Models\User::where('email', 'patient@demo.medora.test')->sole());
-      `], { ...options, stdio: ['ignore', 'pipe', 'ignore'], encoding: 'utf8' }).trim()
-      assert(token.length > 32)
       const email = 'patient@demo.medora.test'
       const password = randomBytes(16).toString('hex')
-      await page.goto(base + '/reset-password#' + new URLSearchParams({ email, token }), { waitUntil: 'domcontentloaded' })
-      await check('/reset-password', '#security-title')
+      await page.goto(base + '/login')
+      await page.locator('.forgot').click()
+      await check('/forgot-password', '#security-title')
+      await page.locator('form input[type=email]').fill(email)
+      await page.locator('form button.btn').click()
+      await check('/forgot-password/code', '#security-code')
+      await page.locator('.address a').click()
+      await check('/forgot-password', 'input[type=email]')
+      await page.locator('form input[type=email]').fill(email)
+      await page.locator('form button.btn').click()
+      await check('/forgot-password/code', '#security-code')
+      await page.reload()
+      const code = readFileSync(join(vault, 'recovery.fixture'), 'utf8')
+      assert(/^\d{6}$/.test(code))
+      await page.locator('#security-code').fill(code.replace(/\d/g, n => '٠١٢٣٤٥٦٧٨٩'[Number(n)]))
+      await page.locator('form button.btn').click()
+      await page.locator('input[autocomplete=new-password], form [role=alert]').first().waitFor({ timeout: 90000 })
+      await check('/forgot-password/new', 'input[autocomplete=new-password]')
       const fields = page.locator('input[autocomplete="new-password"]')
       await fields.nth(0).fill(password)
       await fields.nth(1).fill(password)

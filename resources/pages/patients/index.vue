@@ -34,7 +34,7 @@ onUnmounted(()=>clearTimeout(timer))
         <p>{{specialty(nextVisit.speciality)}}</p>
 
         <p><CalendarDays :size="18"/>{{when.toLocaleDateString(t('ar-PS-u-nu-latn','en-GB'),{weekday:'long',day:'numeric',month:'long',timeZone:zone})}}</p>
-        <p class="visit-clock"><Clock3 :size="18"/><bdi>{{when.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:zone})}}</bdi> <span>{{t('بتوقيت القدس','Jerusalem time')}}</span></p>
+        <p class="visit-clock"><Clock3 :size="18"/><bdi>{{when.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:zone})}}</bdi></p>
         <p><MapPin :size="18"/><bdi>{{nextVisit.clinic?[nextVisit.clinic.name,nextVisit.clinic.city,nextVisit.clinic.address].filter(Boolean).join(' · '):t('حجز مباشر','Direct booking')}}</bdi></p>
         <router-link class="btn" href="/appointments">{{t('إدارة مواعيدي','Manage appointments')}}<ArrowRight class="arrow" :size="18"/></router-link>
       </div>

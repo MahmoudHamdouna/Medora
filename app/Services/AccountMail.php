@@ -61,6 +61,11 @@ class AccountMail
         return 'verify-email:'.$user->id.':'.hash('sha256', $user->email);
     }
 
+    public function sendRecoveryCode(User $user, string $code): bool
+    {
+        return $this->available() && $this->deliver($user, 'reset', $code);
+    }
+
     public function sendLink(string $email): bool
     {
         if (! $this->available()) {
@@ -68,13 +73,15 @@ class AccountMail
         }
 
         $result = Password::sendResetLink(['email' => $email], function (User $user, string $token) {
-            $invite = $user->role === Role::STAFF && ! $user->hasVerifiedEmail();
+            if ($user->role !== Role::STAFF || $user->hasVerifiedEmail()) {
+                return 'invalid_invitation';
+            }
             // Fragments stay in the browser rather than appearing in HTTP request logs.
             $url = rtrim(config('app.url'), '/').'/reset-password#'.http_build_query([
-                'token' => $token, 'email' => $user->email, 'invite' => (int) $invite,
+                'token' => $token, 'email' => $user->email, 'invite' => 1,
             ]);
 
-            if (! $this->deliver($user, $invite ? 'invite' : 'reset', $url)) {
+            if (! $this->deliver($user, 'invite', $url)) {
                 Password::deleteToken($user);
 
                 return 'delivery_failed';
@@ -92,7 +99,7 @@ class AccountMail
         $subject = match ($kind) {
             'verify' => $ar ? 'تأكيد بريدك الإلكتروني' : 'Verify your email',
             'invite' => $ar ? 'دعوتك للانضمام إلى فريق العيادة' : 'Your invitation to the clinic team',
-            'reset' => $ar ? 'إعادة تعيين كلمة المرور' : 'Reset your password',
+            'reset' => $ar ? 'رمز استعادة كلمة المرور' : 'Your password reset code',
         };
         $html = view('mail.account', compact('kind', 'action', 'ar', 'subject'))->render();
         $subject .= ' · Medora';

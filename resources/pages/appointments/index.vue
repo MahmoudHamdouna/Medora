@@ -81,7 +81,7 @@ const success=computed(()=>({booked:t('تم تأكيد حجزك.','Booking confi
         <router-link v-if="v.status==='completed' && doctor(v)" class="textlink again" :href="'/appointments/new?doctor='+v.doctor_id">{{t('حجز جديد','Book again')}}</router-link>
       </div>
     </article>
-    <p class="zone"><Clock3 :size="16"/>{{t('جميع الأوقات بتوقيت القدس','All times in Jerusalem time')}}</p>
+    <p v-if="groups[tab].length" class="zone"><Clock3 :size="16"/>{{t('الأوقات المعروضة بتوقيت العيادة','Times are shown in clinic time')}}</p>
     <modal-sheet v-if="sharing" :title="sharing.shared_at?t('سحب الموافقة؟','Revoke access?'):t('مشاركة الملف الكامل؟','Share full record?')" @close="sharing=undefined">
       <div class="fields">
         <strong>{{sharing.doctor.user.name}}</strong>

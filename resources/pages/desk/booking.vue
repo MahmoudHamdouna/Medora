@@ -106,7 +106,7 @@ function save() {
             <button v-else-if="failed" class="textlink" type="button" @click="retry++"><RefreshCw :size="16"/>{{t('تعذّر تحميل الأوقات. حاول مجددًا.','Unable to load times. Try again.')}}</button>
             <p v-else-if="!slots.length">{{t('لا يوجد وقت متاح. جرّب يومًا آخر.','No openings. Try another day.')}}</p>
             <fieldset v-else>
-              <legend>{{t('الأوقات المتاحة','Available times')}} <small>{{t('توقيت القدس','Jerusalem time')}}</small></legend>
+              <legend>{{t('الأوقات المتاحة','Available times')}} <small>{{t('بتوقيت العيادة','Clinic time')}}</small></legend>
               <div dir="ltr" class="booking-times">
                 <button v-for="time in slots" :key="time" type="button" :aria-pressed="form.time===time" @click="form.time=time;form.clearErrors('time')">{{time}}</button>
               </div>
