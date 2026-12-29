@@ -1,59 +1,47 @@
-# Medora
+<h1 align="center"><img src="public/favicon/mark.svg" width="34" height="34" alt=""> Medora</h1>
 
-Medora is a bilingual healthcare platform for patients, doctors, clinic teams and administrators. The application brings appointment booking, clinic scheduling and visit follow-up into one place.
+<p align="center">
+  Appointment scheduling and clinic management in Arabic and English<br>
+  <strong><a href="https://medora-care.onrender.com/">Open Medora</a></strong> ·
+  <a href="#run-locally">Run locally</a> ·
+  <a href="docs/workflows.md">Role guide</a> ·
+  <a href="README.ar.md" lang="ar">العربية</a>
+</p>
 
-See the [account email setup guide](docs/account-mail-ar.md) before opening registration. Patients verify their email before booking. Doctors verify it before uploading credentials. Staff choose their password through an emailed invitation.
+[![Medora home page with links to specialties, booking and the Arabic interface](docs/images/home-en.jpg)](https://medora-care.onrender.com/)
 
-## Booking and availability
+A patient finds the next available appointment. Reception checks them in. The doctor publishes a report and prescription, and the patient decides whether to share their wider medical history at the next visit. Medora connects those steps across multiple clinic branches.
 
-Medora currently includes the bilingual public pages, account access, profiles, doctor verification submissions, the directory and appointment scheduling. Registration is open to patients and doctors. Doctors awaiting approval land on verification. Approved doctors land on their schedule. Patients land on their dashboard after sign-in unless they started a directory search. Staff land on the clinic desk. Administrators land on the Filament panel at `/admin`.
+**Visiting the [live site](https://medora-care.onrender.com/)?** Registration sends a real email code and saves account data. Use a pseudonym and fictional medical details only. Appointments stay inside Medora and do not reserve time at a real clinic.
 
-- Patients can open the next available slot from the directory, choose a doctor and clinic, book from tomorrow onward, and reschedule or cancel their own upcoming visits.
-- Approved doctors can manage weekly shifts, visit duration, time off and appointment status. The default schedule runs daily from 09:00 to 17:00 in Jerusalem time with 30-minute visits.
-- The server rechecks availability on save. A change to the appointment start time invalidates pending changes from older views.
+## One visit, three views
 
-## Doctor dashboard
+| Patient · Arabic | Reception · English | Doctor · English |
+|:---:|:---:|:---:|
+| ![Patient dashboard with arrival status and a previous report](docs/images/patient.jpg) | ![Reception schedule showing checked-in and expected patients](docs/images/reception.jpg) | ![Doctor schedule with visit totals and controls for shifts and leave](docs/images/doctor.jpg) |
+| Review arrivals, reports and notifications. | Check patients in without access to clinical notes. | Manage availability and document visits. |
 
-Approved doctors can filter their own visits by date, clinic, patient name and status. The daily summary separates expected patients, checked-in patients and completed visits. Refreshing the visit list preserves the current filters.
+Branch managers control staff access and review activity for their own locations. Platform administrators review doctor applications and manage organizations through Filament. The [role guide](docs/workflows.md) covers all five workspaces.
 
-A doctor can confirm arrival once for a scheduled visit on its appointment day in Jerusalem time. The server checks the appointment time again while holding the visit lock. Clinic visits also create a clinic activity entry. After check-in the patient can see the arrival status and can no longer move or cancel the appointment. A checked-in visit stays on the patient dashboard that day until it is closed.
+## Engineering decisions
 
-## Patient dashboard and notifications
+| Question | How Medora handles it | Tests |
+| --- | --- | --- |
+| What if a slot disappears while a patient is booking? | [DoctorSchedule](app/Services/DoctorSchedule.php) computes openings from shifts, leave and existing bookings. The [appointment model](app/Models/Appointment.php) locks the doctor row and checks availability again on save. | [Availability](tests/Feature/DoctorScheduleTest.php) |
+| How long can a doctor see the wider record? | [Consent](app/Http/Controllers/ClinicalController.php) applies to one visit. Access begins at the scheduled start and ends on revocation, rescheduling, cancellation, completion or after 24 hours, whichever comes first. | [Clinical records](tests/Feature/ClinicalRecordTest.php) |
+| Can a receptionist work across branches? | The [clinic desk](app/Http/Controllers/DeskController.php) checks active membership for each branch. Staff may have different roles at different locations. | [Clinic permissions](tests/Feature/ClinicDeskTest.php) |
 
-The dashboard at `/dashboard` shows the next scheduled visit, the three latest notifications and the doctor and visit date from the latest published report. Draft reports and clinical notes stay out of the dashboard response.
+**Application** · Laravel 13, PHP 8.4 and Filament 5 serve a Vue 3 and TypeScript interface through Inertia 3. Vite builds the frontend with Tailwind CSS 4.
 
-Patients and doctors can open their own inbox at `/notifications`. Each page contains up to 15 alerts. Marking all alerts as read includes older pages and leaves other accounts unchanged. The bell checks the unread count every 30 seconds while the tab is visible and refreshes when the user returns.
+**Hosting** · Render runs the Docker image with PostgreSQL on Neon. Brevo delivers verification codes, password recovery codes and staff invitations. Local development defaults to SQLite.
 
-## Clinical records and visit consent
+## Run locally
 
-Patients can view finalized reports, filter visits with prescriptions and print a prescription copy. Doctors can write drafts for their own visits once the appointment starts. Finalizing a report completes the visit, shares all report fields with the patient and locks the report. Report content uses an encrypted Eloquent cast. Preserve the application key for any database you keep.
-
-Doctors retain access to their own reports. Patients can grant or revoke access to the wider record from each appointment. Sharing covers health details and finalized reports. Access starts at the appointment time and ends at completion, cancellation, rescheduling, revocation or 24 hours from the start, whichever comes first. An open view closes when the tab is hidden or within one minute. The patient can review the latest 20 successful full-record views.
-
-Use synthetic data only for this demo. Printed copies do not include a digital signature. See the [deployment guide](deploy/README.md) for Docker checks and Render staging.
-
-## Clinic desk
-
-Staff sign in at the usual login page and land on `/desk`. Each active membership gives the user a role in one branch. A staff account without an active assignment sees an empty workspace.
-
-- Receptionists and branch managers can filter the daily schedule, book future slots including later today for registered patients by email, move visits, confirm arrival and cancel upcoming visits. The desk excludes clinical notes, prescriptions and record sharing controls.
-- Managers can edit branch contact details, assign existing staff accounts as receptionists, suspend reception access in that branch and review its 30 latest events. An inactive branch stops accepting bookings and rescheduling.
-- Platform administrators create branches and staff accounts, appoint managers and restore suspended memberships.
-
-## Platform administration
-
-Sign in at `/admin/login` or use the main login form. Only a platform administrator can open this panel. The language switch supports Arabic and English. Signing out ends the shared session.
-
-- The overview shows appointment counts, active clinics, approved doctors, patients, upcoming visits and pending applications.
-- Manage organizations and their branches. Open a branch to assign approved doctors, configure visit duration and manage the roles and access of existing staff.
-- Create accounts with a fixed role. New doctor accounts still require verification. Review the submitted documents and approve the application or give a reason for rejection.
-- Manage appointments without viewing clinical reports. The panel locks visits against editing and deletion after check-in or once a draft or finalized report exists. The patient account form excludes medical history.
-
-## Verify a fresh checkout
-
-Use PHP 8.4 with Intl, Zip and PDO SQLite, Composer 2 and Node.js 24 with npm. Run the following commands from the root of a new checkout with no external database variables set. Keep local credentials, database exports and uploaded documents out of Git.
+Start from a fresh checkout with PHP 8.4 (Intl, Zip, Mbstring and PDO SQLite), Composer 2, Node.js 24 and npm. Use a shell without external database settings. On Windows PowerShell, use `npm.cmd` if script execution is restricted.
 
 ```sh
+git clone https://github.com/MahmoudHamdouna/Medora.git
+cd Medora
 composer install --no-interaction --prefer-dist
 php -r "if (!file_exists('.env')) copy('.env.example', '.env');"
 php artisan key:generate
@@ -61,25 +49,32 @@ php -r "if (!file_exists('database/database.sqlite')) touch('database/database.s
 php artisan migrate
 npm ci
 npm run build
-composer test
+php artisan db:seed
+php artisan serve
 ```
 
-For an installation without sample data, run `php artisan medora:init-admin` once to create the first administrator. Choose a password of at least 12 characters at the hidden prompt. The command refuses to run if an administrator already exists. Create any additional administrators from the panel.
+Open [local sign-in](http://127.0.0.1:8000/login). The local seeder creates 45 fictional accounts, four clinics and 216 appointments. It prints the path to a private file under `storage/app/private/medora-demo-*.txt` containing a different password for each account. Keep that file out of Git. The seeded patient and doctor accounts work without an external mail provider.
 
-Generate the application key only on initial setup. The example environment uses SQLite. Migrations create an empty schema, and the tests use synthetic records in a separate in-memory SQLite database.
+**Try a handoff** · Sign in as `patient@demo.medora.test` and book a visit. Open a second browser session as the corresponding doctor. Reschedule the visit as the patient, then refresh the doctor's schedule to see the change. See the [Arabic walkthrough](docs/demo-ar.md) for more scenarios.
 
-To browse the [home page](http://127.0.0.1:8000), run `php artisan serve` and visit the local URL. Verify the release at [the health endpoint](http://127.0.0.1:8000/up). It returns the application status and release revision. Use the tests to verify the database rules.
+<details>
+<summary>Empty database, local email and development tools</summary>
 
-## Local demo and verification
+- For an empty installation, replace `php artisan db:seed` with `php artisan medora:init-admin`. The seeder already creates an administrator and skips databases that contain users or organizations.
+- Generate `APP_KEY` only during initial setup. Keep the original key with your backups because clinical reports use encrypted fields.
+- For local signup and recovery, run a local SMTP inbox on `127.0.0.1:1025` and leave `BREVO_API_KEY` empty. See the [email guide in Arabic](docs/account-mail-ar.md).
+- For live frontend updates, run `npm run dev` in a second terminal while the PHP server is running.
 
-To populate an **empty** local database, run `php artisan db:seed` after migrations and before creating an administrator. The demo includes its own admin. It skips databases that already contain users or organizations and refuses to run outside local or testing environments.
+</details>
 
-The seeder creates 45 synthetic accounts, four clinics in two organizations, 216 appointments, sample reports and notifications. It prints the location of a private file under `storage/app/private/medora-demo-*.txt` with a unique password per account. Keep it off Git and delete it when no longer needed. Tests never write real login files to your installation. See the [Arabic walkthrough](docs/demo-ar.md) for accounts and scenarios.
+## Tests and delivery
 
-After installing the locked dependencies and building the assets, run `composer test` for the PHP suite. Run `npm run test:browser` with the Vite dev server stopped for an isolated browser check. The browser test starts a temporary loopback PHP server with a new key, storage directory and SQLite database. It uses Edge on Windows and Chrome elsewhere. Set `BROWSER_PATH` to a compatible Chromium executable to override that choice. It checks sign-in, redirects, language direction, page loading and horizontal overflow for five roles across desktop and mobile widths. It does not cover every interaction or device.
+| Command | Coverage |
+| --- | --- |
+| `composer test` | Laravel feature tests against an isolated in-memory SQLite database. |
+| `npm run test:browser` | Playwright checks sign-in, redirects, language direction and layout across five roles using temporary data. Stop Vite and run `npm run build` first. Use Edge on Windows, Chrome elsewhere, or set `BROWSER_PATH`. |
+| `composer audit --locked` and `npm audit` | Dependency advisories for the installed toolchain. |
 
-Run `composer audit --locked` and `npm audit` to review package advisories. These checks reflect the advisory databases at the time they run.
+[GitHub Actions](.github/workflows/medora.yml) builds the frontend, runs the test suites and starts the Docker image against a temporary PostgreSQL database. Staging follows successful checks on `develop`. Publishing the portfolio site from `main` requires a manual deployment. The [health endpoint](https://medora-care.onrender.com/up) reports the deployed revision.
 
-## Branches
-
-Open feature pull requests against `develop`. Promote a tested release from `develop` to `main` after review. Render tracks successful checks on develop once staging is connected. Production requires a manual workflow run on main and separate configuration.
+[Deployment guide (Arabic)](deploy/README.md) · [Browser checks](tests/browser/smoke.mjs) · [Feature tests](tests/Feature) · [Mahmoud Hamdouna](https://github.com/MahmoudHamdouna)
