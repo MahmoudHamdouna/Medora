@@ -140,7 +140,7 @@ watch(tab,()=>notice.value=error.value='')
       <div class="overview-copy">
         <h1 id="doctor-heading">{{t('لوحة الطبيب','Doctor dashboard')}}</h1>
         <p><bdi>{{visitor?.name}}</bdi></p>
-        <div class="stamp"><CalendarDays :size="18"/> {{dateLabel(today)}} <span>· {{t('توقيت القدس','Jerusalem time')}}</span></div>
+        <div class="stamp"><CalendarDays :size="18"/> {{dateLabel(today)}}</div>
       </div>
     </section>
     <div class="spread">

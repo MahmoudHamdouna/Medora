@@ -52,7 +52,6 @@ function openPrivacy(){
           <button @click="openPrivacy" aria-controls="record-access">{{t('خصوصية الملف الطبي','Medical record privacy')}}</button>
           <button class="motion" @click="toggleMotion">{{paused?t('تشغيل الحركة','Enable motion'):t('إيقاف الحركة','Pause motion')}}</button>
         </template>
-        <small v-else>{{t('تُعرض المواعيد بتوقيت القدس','All appointments use Jerusalem time')}}</small>
         <button v-if="carePage" @click="toggleMotion">{{paused?t('تشغيل الحركة','Enable motion'):t('إيقاف الحركة','Pause motion')}}</button>
       </div>
     </div>

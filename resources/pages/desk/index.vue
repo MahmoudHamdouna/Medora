@@ -248,7 +248,7 @@ watch([() => props.branch?.id, () => props.manager], () => {
             </template>
           </div>
         </article>
-        <small class="desk-zone"><Clock3 :size="16"/>{{t('الأوقات بتوقيت القدس. الحجز متاح للمريض المسجّل فقط.','Jerusalem time. Booking requires a registered patient.')}}</small>
+        <small class="desk-zone"><Clock3 :size="16"/>{{t('يتطلّب الحجز حساب مريض ببريد إلكتروني مؤكّد.','Booking requires a patient account with a verified email address.')}}</small>
       </section>
 
       <section v-else-if="manager && tab===1" class="desk-section">
