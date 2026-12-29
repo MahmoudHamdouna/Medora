@@ -11,6 +11,10 @@ class RegisteredUserController extends Controller
 {
     public function store(Request $request)
     {
+        if (config('app.portfolio') && ! app(\App\Services\AccountMail::class)->available()) {
+            return back()->withErrors(['email' => 'Email verification is temporarily unavailable.']);
+        }
+
         $data = $request->validate([
             'first_name' => 'required|string|max:120',
             'last_name' => 'required|string|max:120',

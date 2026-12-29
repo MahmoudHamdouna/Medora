@@ -14,6 +14,8 @@ return [
 
     'name' => env('APP_NAME', 'Medora'),
     'revision' => env('RENDER_GIT_COMMIT'),
+    'portfolio' => env('MEDORA_PORTFOLIO', false),
+    'portfolio_admin' => env('MEDORA_PORTFOLIO_ADMIN'),
 
     /*
     |--------------------------------------------------------------------------

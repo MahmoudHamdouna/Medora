@@ -38,8 +38,17 @@ watchEffect(()=>{
 <template>
   <div id="top" :class="{still:paused,'patient-area':patientScreen,'doctor-area':doctorScreen,studio:workspace||studioPages.includes(page.component),'workspace-shell':workspace}" class="relative flex min-h-screen flex-col">
     <a v-if="!standalone" class="skip-link" href="#page-content" @click.prevent="focusMain">{{t('انتقل إلى المحتوى','Skip to content')}}</a>
+    <div v-if="page.props.portfolio" class="preview-notice" role="note">
+      <strong>{{t('نسخة للعرض','Portfolio demo')}}</strong>
+      {{t('الحجوزات تجريبية. لا تُدخل معلومات صحية أو وثائق حقيقية.','Bookings are simulated. Use fictional medical details and documents only.')}}
+    </div>
     <base-header v-if="!standalone"/>
     <slot/>
     <base-footer v-if="!standalone"/>
   </div>
 </template>
+
+<style scoped>
+.preview-notice {background:#142452;color:#f4f7ff;font-size:.89rem;line-height:1.65;padding:7px 16px;text-align:center;text-wrap:balance}
+.preview-notice strong {color:#9ff4df;margin-inline-end:8px}
+</style>

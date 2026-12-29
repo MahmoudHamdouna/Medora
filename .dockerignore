@@ -11,6 +11,8 @@ bootstrap/**
 database/**
 !database/migrations/
 !database/migrations/**
+!database/seeders/
+!database/seeders/PortfolioSeeder.php
 !lang/
 !lang/**
 !public/

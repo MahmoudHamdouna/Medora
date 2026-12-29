@@ -95,6 +95,10 @@ class AccountMail
 
     private function deliver(User $user, string $kind, string $action): bool
     {
+        if (config('app.portfolio') && str_ends_with(strtolower($user->email), '.test')) {
+            return false;
+        }
+
         $ar = request()->cookie('dw_language') !== 'en';
         $subject = match ($kind) {
             'verify' => $ar ? 'تأكيد بريدك الإلكتروني' : 'Verify your email',

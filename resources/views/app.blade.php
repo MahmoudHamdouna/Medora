@@ -6,6 +6,12 @@
 			<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 			<title>Medora</title>
+            @if (config('app.portfolio'))
+                <meta property="og:title" content="Medora · Healthcare platform demo">
+                <meta property="og:description" content="Explore a bilingual platform for booking visits and managing clinics with fictional healthcare data.">
+                <meta property="og:image" content="{{ asset('care/care.webp') }}">
+                <meta name="robots" content="noindex, nofollow">
+            @endif
             <meta name="title" content="Medora">
             <meta name="description" content="{{ $locale === 'ar' ? 'اعثر على طبيب معتمد واحجز موعدًا يناسبك مع Medora.' : 'Find an approved doctor and book an available appointment with Medora.' }}">
 

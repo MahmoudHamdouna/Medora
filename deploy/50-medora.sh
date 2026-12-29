@@ -28,5 +28,8 @@ if [ "${MEDORA_UPLOADS_DISK:-}" = s3 ]; then
 fi
 
 php artisan migrate --force --no-interaction
+if [ "${MEDORA_PORTFOLIO:-false}" = true ]; then
+    php artisan db:seed --class=PortfolioSeeder --force --no-interaction
+fi
 php artisan config:cache
 php artisan view:cache
